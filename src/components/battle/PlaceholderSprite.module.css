@@ -1,0 +1,14 @@
+.token {
+  width: 72px;
+  height: 81px;
+  display: block;
+}
+
+.initial {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+  fill: #fff;
+  stroke: #1b1b2f;
+  stroke-width: 3px;
+  paint-order: stroke;
+}

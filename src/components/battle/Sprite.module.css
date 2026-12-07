@@ -1,0 +1,34 @@
+.box {
+  width: calc(var(--fw) * var(--scale) * 1px);
+  height: calc(var(--fh) * var(--scale) * 1px);
+  position: relative;
+}
+
+.sprite {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin-left: calc(var(--fw) * -0.5px);
+  width: calc(var(--fw) * 1px);
+  height: calc(var(--fh) * 1px);
+  background-image: var(--sprite-url);
+  background-repeat: no-repeat;
+  background-position: calc(var(--ox) * -1px) calc(var(--oy) * -1px);
+  image-rendering: pixelated;
+  transform-origin: bottom center;
+  transform: scale(calc(var(--scale) * var(--flip)), var(--scale));
+}
+
+.sprite[data-animated] {
+  animation: play var(--duration) steps(var(--frames)) infinite;
+}
+
+.sprite[data-paused] {
+  animation-play-state: paused;
+}
+
+@keyframes play {
+  to {
+    background-position: calc((var(--ox) + var(--frames) * var(--fw)) * -1px) calc(var(--oy) * -1px);
+  }
+}

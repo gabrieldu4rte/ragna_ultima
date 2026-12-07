@@ -1,0 +1,19 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #fff;
+  padding: 3px 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  text-shadow: 1px 1px 0 #000;
+}

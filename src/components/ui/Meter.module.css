@@ -1,0 +1,26 @@
+.track {
+  height: 6px;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  transition: width 0.45s ease-out;
+  background: linear-gradient(#7cf07c, #2fa84f);
+}
+
+.track[data-kind='mp'] .fill {
+  background: linear-gradient(#7cc8ff, #2a6fd1);
+}
+
+.track[data-kind='ip'] .fill {
+  background: linear-gradient(#ffe27a, #d19a2a);
+}
+
+.track[data-crisis] .fill {
+  background: linear-gradient(#ffb36b, #e0532b);
+}

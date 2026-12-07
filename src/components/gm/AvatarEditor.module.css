@@ -1,0 +1,145 @@
+.editor {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.editor legend {
+  padding: 0 6px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 16px;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stage {
+  display: grid;
+  place-items: end center;
+  height: 240px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #7ec8f0 0%, #bfe6f7 45%, #8fcf6a 45.5%, #4f9a3a 100%);
+  overflow: hidden;
+}
+
+.poses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.offsets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.pickers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pickers section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.classGrid,
+.hairGrid {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.classGrid {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  max-height: 220px;
+}
+
+.hairGrid {
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  max-height: 190px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.option:hover {
+  border-color: var(--border);
+}
+
+.option[data-selected] {
+  border-color: var(--accent);
+  background: rgba(245, 197, 66, 0.12);
+}
+
+.hairGrid .option :global(canvas) {
+  width: 54px;
+  height: 54px;
+}
+
+.hairHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.hairHeader select {
+  width: auto;
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+.swatch[aria-checked='true'] {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

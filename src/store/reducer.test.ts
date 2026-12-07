@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { reducer } from './reducer';
+import { createInitialState } from './defaults';
+import type { AppState } from '../domain/types';
+import { isInCrisis } from '../domain/rules';
+
+const ENC = 'enc-prontera';
+
+const withPorings = (): AppState => {
+  let s = createInitialState();
+  s = reducer(s, { type: 'combatant/addFromTemplate', encounterId: ENC, templateId: 'tpl-poring', id: 'p1' });
+  s = reducer(s, { type: 'combatant/addFromTemplate', encounterId: ENC, templateId: 'tpl-poring', id: 'p2' });
+  s = reducer(s, { type: 'combatant/addFromTemplate', encounterId: ENC, templateId: 'tpl-knight', id: 'h1' });
+  return s;
+};
+
+const combatants = (s: AppState) => s.encounters.find((e) => e.id === ENC)!.combatants;
+
+describe('reducer', () => {
+  it('adiciona inimigos repetidos com sufixo de letra', () => {
+    expect(combatants(withPorings()).map((c) => c.name)).toEqual(['Poring A', 'Poring B', 'Cavaleiro']);
+  });
+
+  it('limita PV entre 0 e o máximo', () => {
+    let s = withPorings();
+    s = reducer(s, { type: 'combatant/adjust', encounterId: ENC, combatantId: 'p1', resource: 'hp', delta: -999 });
+    expect(combatants(s)[0]!.hp).toBe(0);
+    s = reducer(s, { type: 'combatant/adjust', encounterId: ENC, combatantId: 'p1', resource: 'hp', delta: 999 });
+    expect(combatants(s)[0]!.hp).toBe(30);
+  });
+
+  it('próxima rodada reseta quem já agiu', () => {
+    let s = withPorings();
+    s = reducer(s, { type: 'combatant/toggleActed', encounterId: ENC, combatantId: 'h1' });
+    expect(combatants(s)[2]!.hasActed).toBe(true);
+    s = reducer(s, { type: 'encounter/nextRound', encounterId: ENC });
+    expect(combatants(s)[2]!.hasActed).toBe(false);
+    expect(s.encounters[0]!.round).toBe(2);
+  });
+
+  it('move combatentes apenas entre o mesmo lado', () => {
+    let s = withPorings();
+    s = reducer(s, { type: 'combatant/move', encounterId: ENC, combatantId: 'p2', direction: 1 });
+    expect(combatants(s).map((c) => c.id)).toEqual(['p1', 'p2', 'h1']);
+    s = reducer(s, { type: 'combatant/move', encounterId: ENC, combatantId: 'p2', direction: -1 });
+    expect(combatants(s).map((c) => c.id)).toEqual(['p2', 'p1', 'h1']);
+  });
+
+  it('editar a ficha propaga para instâncias preservando o dano', () => {
+    let s = withPorings();
+    s = reducer(s, { type: 'combatant/adjust', encounterId: ENC, combatantId: 'p1', resource: 'hp', delta: -10 });
+    const tpl = s.library.find((t) => t.id === 'tpl-poring')!;
+    s = reducer(s, { type: 'template/upsert', template: { ...tpl, maxHp: 15, color: '#000' } });
+    expect(combatants(s)[0]).toMatchObject({ hp: 15, maxHp: 15, color: '#000' });
+  });
+
+  it('mantém a referência quando nada muda', () => {
+    const s = withPorings();
+    expect(reducer(s, { type: 'combatant/addFromTemplate', encounterId: ENC, templateId: 'nope', id: 'x' })).toBe(s);
+  });
+});
+
+describe('regras', () => {
+  it('crise com PV ≤ metade', () => {
+    expect(isInCrisis({ hp: 15, maxHp: 30 })).toBe(true);
+    expect(isInCrisis({ hp: 16, maxHp: 30 })).toBe(false);
+    expect(isInCrisis({ hp: 0, maxHp: 30 })).toBe(false);
+  });
+});

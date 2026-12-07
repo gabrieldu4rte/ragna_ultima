@@ -1,0 +1,21 @@
+.canvas {
+  display: block;
+  width: calc(var(--avatar-w) * var(--avatar-scale) * 1px);
+  height: calc(var(--avatar-h) * var(--avatar-scale) * 1px);
+  image-rendering: pixelated;
+}
+
+.canvas[data-mirror] {
+  transform: scaleX(-1);
+}
+
+.canvas[data-loading] {
+  opacity: 0;
+}
+
+.thumb {
+  display: block;
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
