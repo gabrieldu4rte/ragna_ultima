@@ -3,7 +3,7 @@ import type { AvatarConfig } from '../../domain/types';
 import { bodies, findHeadUrl, headFamilies } from '../../avatar/catalog';
 import { AvatarCanvas } from '../../avatar/AvatarCanvas';
 import { HeadThumb } from '../../avatar/HeadThumb';
-import { useSheet } from '../../avatar/sheet';
+import { useHeadSheet } from '../../avatar/sheet';
 import { attackDurationMs, CAST_MS, HURT_MS, type Pose } from '../../avatar/poses';
 import { Button } from '../ui/Button';
 import styles from './AvatarEditor.module.css';
@@ -25,7 +25,7 @@ const PREVIEW_POSES: ReadonlyArray<{ pose: Pose; label: string; ms?: number }> =
 export function AvatarEditor({ value, onChange }: AvatarEditorProps) {
   const update = (patch: Partial<AvatarConfig>) => onChange({ ...value, ...patch });
   const family = headFamilies.find((f) => f.id === value.headFamily) ?? headFamilies[0];
-  const headSheet = useSheet(findHeadUrl(value.headFamily, value.hairColor));
+  const headSheet = useHeadSheet(findHeadUrl(value.headFamily, value.hairColor));
   const styleCount = headSheet?.rows.length ?? 0;
 
   const [preview, setPreview] = useState<{ pose: Pose; key: number }>({ pose: 'idle', key: 0 });

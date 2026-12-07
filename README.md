@@ -44,12 +44,25 @@ identifica as poses pela convenção das folhas de RO:
 
 | Pose | Origem |
 |---|---|
-| Parado | linha 0, quadro 1 (frente-esquerda) |
-| Ataque | último grupo com 4+ quadros a partir da linha 2 |
+| Batalha (em loop) | grupo de 5–8 quadros de pé quase iguais (balanço), na linha 6 |
+| Ataque | grupo de 4–9 quadros de frente com mais movimento (linha 4 preferida) |
 | Dano / KO | último grupo das linhas 0–2 que termina com o corpo deitado |
-| Magia | primeiro quadro do ataque + aura |
+| Magia | pose de batalha + aura |
 
-A cabeça é encaixada no topo do corpo (ou na lateral, quando deitado) a cada quadro. No telão:
+Frente e costas são distinguidas pelas cores (comparadas com o "parado" de frente e de costas).
+Como as folhas não trazem pontos de encaixe, o **pescoço é rastreado quadro a quadro**: a região
+pescoço/gola da pose de batalha vira um molde, procurado em cada quadro perto da posição anterior —
+assim a cabeça acompanha o corpo mesmo quando braços ou armas sobem acima dele. O ponto de
+partida é o "toco" do pescoço, achado pela cor de pele (ombreiras e capuzes podem ficar mais altos);
+no KO, o toco mais próximo do canto superior direito do corpo deitado.
+
+Nas folhas de cabeça só o cabelo muda entre penteados — o rosto é idêntico. Cada penteado é alinhado
+ao penteado 1 comparando os pixels do rosto, então cabelos longos não deslocam mais a cabeça.
+
+Se a detecção errar para alguma classe, corrija em `sprite-bank/classes/rig-overrides.json`:
+`ready`/`attack` escolhem o grupo (`row`, `group`, `flip` para espelhar) e `neckOffset` desloca a
+cabeça nas poses de pé. Hoje: o Monge usa o 1º grupo da linha 6 espelhado e o Arruaceiro tem a cabeça
+3 px à esquerda. "Cabeça X/Y" no editor ajusta o resultado por personagem. No telão:
 **⚔ Atacar** e **✦ Magia** (controles do combatente) tocam a animação; perder PV toca "dano";
 PV 0 mostra o KO.
 

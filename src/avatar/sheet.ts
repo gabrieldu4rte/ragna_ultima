@@ -1,15 +1,27 @@
-import { useEffect, useState } from 'react';
-import { segmentSheet, type SheetRow } from './segment';
+import { useCallback, useEffect, useState } from 'react';
+import { segmentSheet, type PixelData, type SheetRow } from './segment';
+import { resolveBodyRig, HEAD_COLS, type BodyRig, type RigOverrides } from './poses';
+import { alignHeadFrame, type Offset } from './headAlign';
+
+/** Ajustes manuais opcionais por classe (sprite-bank/classes/rig-overrides.json). */
+const overrideFiles = import.meta.glob<Record<string, RigOverrides>>('/sprite-bank/classes/rig-overrides.json', { eager: true, import: 'default' });
+const RIG_OVERRIDES: Record<string, RigOverrides> = Object.values(overrideFiles)[0] ?? {};
 
 export interface Sheet {
   image: HTMLImageElement;
   rows: SheetRow[];
 }
 
-/** Cada folha é carregada e fatiada uma única vez por sessão (compartilhada entre unidades). */
-const cache = new Map<string, Promise<Sheet>>();
+export interface BodySheet extends Sheet {
+  rig: BodyRig | null;
+}
 
-async function load(url: string): Promise<Sheet> {
+export interface HeadSheet extends Sheet {
+  /** Deslocamento de cada penteado em relação ao penteado 0, por coluna: `${style}:${col}`. */
+  align: Map<string, Offset>;
+}
+
+async function readImage(url: string): Promise<{ image: HTMLImageElement; pixels: PixelData }> {
   const image = new Image();
   image.src = url;
   await image.decode();
@@ -19,10 +31,14 @@ async function load(url: string): Promise<Sheet> {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('Canvas 2D indisponível');
   ctx.drawImage(image, 0, 0);
-  return { image, rows: segmentSheet(ctx.getImageData(0, 0, canvas.width, canvas.height)) };
+  return { image, pixels: ctx.getImageData(0, 0, canvas.width, canvas.height) };
 }
 
-export function loadSheet(url: string): Promise<Sheet> {
+/**
+ * Cada folha é carregada e analisada uma única vez por sessão (compartilhada entre unidades).
+ * Os pixels são descartados após a análise; só a imagem e os metadados ficam em memória.
+ */
+function cached<T>(cache: Map<string, Promise<T>>, url: string, load: (url: string) => Promise<T>): Promise<T> {
   let pending = cache.get(url);
   if (!pending) {
     pending = load(url);
@@ -32,19 +48,53 @@ export function loadSheet(url: string): Promise<Sheet> {
   return pending;
 }
 
-export function useSheet(url: string | undefined): Sheet | null {
-  const [loaded, setLoaded] = useState<{ url: string; sheet: Sheet } | null>(null);
+const sheets = new Map<string, Promise<Sheet>>();
+const bodies = new Map<string, Promise<BodySheet>>();
+const heads = new Map<string, Promise<HeadSheet>>();
+
+export const loadSheet = (url: string): Promise<Sheet> =>
+  cached(sheets, url, async (u) => {
+    const { image, pixels } = await readImage(u);
+    return { image, rows: segmentSheet(pixels) };
+  });
+
+/** `className` seleciona os ajustes manuais (ex.: "Monk"). */
+export const loadBodySheet = (url: string, className = ''): Promise<BodySheet> =>
+  cached(bodies, url, async (u) => {
+    const { image, pixels } = await readImage(u);
+    const rows = segmentSheet(pixels);
+    return { image, rows, rig: resolveBodyRig(rows, pixels, RIG_OVERRIDES[className]) };
+  });
+
+export const loadHeadSheet = (url: string): Promise<HeadSheet> =>
+  cached(heads, url, async (u) => {
+    const { image, pixels } = await readImage(u);
+    const rows = segmentSheet(pixels);
+    const align = new Map<string, Offset>();
+    rows.forEach((_, style) => HEAD_COLS.forEach((col) => align.set(`${style}:${col}`, alignHeadFrame(pixels, rows, style, col))));
+    return { image, rows, align };
+  });
+
+function useLoaded<T>(url: string | undefined, load: (url: string) => Promise<T>): T | null {
+  const [loaded, setLoaded] = useState<{ url: string; value: T } | null>(null);
 
   useEffect(() => {
     if (!url) return;
     let cancelled = false;
-    loadSheet(url)
-      .then((sheet) => !cancelled && setLoaded({ url, sheet }))
+    load(url)
+      .then((value) => !cancelled && setLoaded({ url, value }))
       .catch((error) => console.error(`Falha ao carregar folha ${url}`, error));
     return () => {
       cancelled = true;
     };
-  }, [url]);
+  }, [url, load]);
 
-  return url && loaded?.url === url ? loaded.sheet : null;
+  return url && loaded?.url === url ? loaded.value : null;
+}
+
+export const useSheet = (url: string | undefined) => useLoaded(url, loadSheet);
+export const useHeadSheet = (url: string | undefined) => useLoaded(url, loadHeadSheet);
+export function useBodySheet(url: string | undefined, className: string) {
+  const load = useCallback((u: string) => loadBodySheet(u, className), [className]);
+  return useLoaded(url, load);
 }

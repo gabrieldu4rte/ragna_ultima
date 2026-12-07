@@ -1,0 +1,16 @@
+{
+  "$comment": "Ajustes manuais por classe quando a detecção automática erra. ready/attack: { row (linha da folha, 0 = primeira), group (índice do grupo na linha; negativo conta do fim), flip (espelhar) }. neckOffset: { x, y } desloca a cabeça nas poses de pé, em pixels da folha (x negativo = esquerda).",
+  "Monk": {
+    "ready": {
+      "row": 6,
+      "group": 0,
+      "flip": true
+    }
+  },
+  "Rogue": {
+    "neckOffset": {
+      "x": -4,
+      "y": -1
+    }
+  }
+}

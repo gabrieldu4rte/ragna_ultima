@@ -2,8 +2,8 @@ import { memo, useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import type { AvatarConfig } from '../domain/types';
 import { onTick } from '../lib/ticker';
 import { findBody, findHeadUrl } from './catalog';
-import { useSheet, type Sheet } from './sheet';
-import { ATTACK_FPS, resolveBodyAnimations, resolveHeadFrames, type Pose } from './poses';
+import { useBodySheet, useHeadSheet } from './sheet';
+import { ATTACK_FPS, HEAD_DEAD_COL, HEAD_FRONT_COL, READY_FPS, resolveHeadFrames, type Pose } from './poses';
 import type { Frame } from './segment';
 import styles from './AvatarCanvas.module.css';
 
@@ -13,6 +13,9 @@ const HEIGHT = 104;
 const GROUND = HEIGHT - 4;
 /** Quanto a cabeça sobrepõe a gola do corpo. */
 const NECK_OVERLAP = 6;
+/** No KO, posição do pescoço dentro da cabeça deitada (frações da largura/altura). */
+const DEAD_NECK_X = 0.3;
+const DEAD_NECK_Y = 0.75;
 
 interface AvatarCanvasProps {
   avatar: AvatarConfig;
@@ -20,60 +23,78 @@ interface AvatarCanvasProps {
   mirror?: boolean;
   /** Sobrescreve a escala do avatar (ex.: miniaturas). */
   scale?: number;
+  /** Congela no primeiro quadro (miniaturas). */
+  still?: boolean;
 }
 
-function drawFrame(ctx: CanvasRenderingContext2D, sheet: Sheet, f: Frame, dx: number, dy: number) {
-  ctx.drawImage(sheet.image, f.x, f.y, f.w, f.h, Math.round(dx), Math.round(dy), f.w, f.h);
-}
-
-/** Compõe corpo + cabeça em um canvas, animando apenas quando a pose tem vários quadros. */
-export const AvatarCanvas = memo(function AvatarCanvas({ avatar, pose = 'idle', mirror = false, scale }: AvatarCanvasProps) {
+/** Compõe corpo + cabeça em um canvas; a pose de batalha fica em loop, o ataque toca uma vez. */
+export const AvatarCanvas = memo(function AvatarCanvas({ avatar, pose = 'idle', mirror = false, scale, still = false }: AvatarCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const body = useSheet(findBody(avatar.bodyId)?.url);
-  const head = useSheet(findHeadUrl(avatar.headFamily, avatar.hairColor));
-
-  const bodyAnims = useMemo(() => (body ? resolveBodyAnimations(body.rows) : null), [body]);
+  const bodyPart = findBody(avatar.bodyId);
+  const body = useBodySheet(bodyPart?.url, bodyPart?.name ?? '');
+  const head = useHeadSheet(findHeadUrl(avatar.headFamily, avatar.hairColor));
   const headFrames = useMemo(() => (head ? resolveHeadFrames(head.rows, avatar.hairStyle) : null), [head, avatar.hairStyle]);
-
+  const rig = body?.rig ?? null;
   const { headOffsetX, headOffsetY } = avatar;
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
-    if (!ctx || !body || !bodyAnims) return;
+    if (!ctx || !body || !rig) return;
 
-    const frames =
-      pose === 'attack' ? bodyAnims.attack
-      : pose === 'cast' ? [bodyAnims.attack[0]!]
-      : pose === 'hurt' ? [bodyAnims.hurt]
-      : pose === 'dead' ? [bodyAnims.dead]
-      : [bodyAnims.idle];
+    const blit = (sheet: { image: HTMLImageElement }, f: Frame, dx: number, dy: number, mirrored = false) => {
+      const x = Math.round(dx);
+      const y = Math.round(dy);
+      if (!mirrored) return ctx.drawImage(sheet.image, f.x, f.y, f.w, f.h, x, y, f.w, f.h);
+      ctx.save();
+      ctx.translate(x + f.w, y);
+      ctx.scale(-1, 1);
+      ctx.drawImage(sheet.image, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+      ctx.restore();
+    };
 
     const draw = (frame: Frame) => {
       ctx.clearRect(0, 0, WIDTH, HEIGHT);
       const bx = WIDTH / 2 - frame.w / 2;
       const by = GROUND - frame.h;
-      drawFrame(ctx, body, frame, bx, by);
+      const mirrored = rig.flipped.has(frame);
+      blit(body, frame, bx, by, mirrored);
       if (!head || !headFrames) return;
+
+      const neck = rig.neck.get(frame) ?? frame.top;
+      const localX = mirrored ? frame.w - (neck.x - frame.x) : neck.x - frame.x;
+      const upright = pose !== 'dead';
+      const nx = bx + localX + headOffsetX + (upright ? rig.neckOffset.x : 0);
+      const ny = by + (neck.y - frame.y) + headOffsetY + (upright ? rig.neckOffset.y : 0);
       if (pose === 'dead') {
+        // Corpo deitado com a cabeça para a direita: o pescoço da cabeça deitada fica no toco do corpo.
         const hf = headFrames.dead;
-        drawFrame(ctx, head, hf, bx + (frame.side.x - frame.x) - NECK_OVERLAP + headOffsetX, by + (frame.side.y - frame.y) - hf.h / 2 + headOffsetY);
-      } else {
-        const hf = headFrames.front;
-        drawFrame(ctx, head, hf, bx + (frame.top.x - frame.x) - hf.w / 2 + headOffsetX, by - hf.h + NECK_OVERLAP + headOffsetY);
+        const a = head.align.get(`${avatar.hairStyle}:${HEAD_DEAD_COL}`) ?? { dx: 0, dy: 0 };
+        blit(head, hf, nx - hf.w * DEAD_NECK_X - a.dx, ny - hf.h * DEAD_NECK_Y - a.dy);
+        return;
       }
+      const hf = headFrames.front;
+      const a = head.align.get(`${avatar.hairStyle}:${HEAD_FRONT_COL}`) ?? { dx: 0, dy: 0 };
+      blit(head, hf, nx - hf.w / 2 - a.dx, ny - hf.h + NECK_OVERLAP - a.dy);
     };
 
-    if (frames.length === 1) {
-      draw(frames[0]!);
+    const sequence =
+      pose === 'attack' ? { frames: rig.attack, fps: ATTACK_FPS, loop: false }
+      : pose === 'hurt' ? { frames: [rig.hurt], fps: 1, loop: false }
+      : pose === 'dead' ? { frames: [rig.dead], fps: 1, loop: false }
+      : { frames: rig.ready, fps: READY_FPS, loop: true }; // pose de batalha (também na magia, com aura)
+
+    if (still || sequence.frames.length === 1) {
+      draw(sequence.frames[0]!);
       return;
     }
     const start = performance.now();
     let current = -1;
     return onTick((now) => {
-      const index = Math.min(frames.length - 1, Math.floor(((now - start) / 1000) * ATTACK_FPS));
-      if (index !== current) draw(frames[(current = index)]!);
+      const step = Math.floor(((now - start) / 1000) * sequence.fps);
+      const index = sequence.loop ? step % sequence.frames.length : Math.min(step, sequence.frames.length - 1);
+      if (index !== current) draw(sequence.frames[(current = index)]!);
     });
-  }, [body, head, bodyAnims, headFrames, pose, headOffsetX, headOffsetY]);
+  }, [body, rig, head, headFrames, pose, still, headOffsetX, headOffsetY, avatar.hairStyle]);
 
   const style = { '--avatar-scale': scale ?? avatar.scale, '--avatar-w': WIDTH, '--avatar-h': HEIGHT } as CSSProperties;
 
@@ -84,7 +105,7 @@ export const AvatarCanvas = memo(function AvatarCanvas({ avatar, pose = 'idle', 
       height={HEIGHT}
       className={styles.canvas}
       data-mirror={mirror || undefined}
-      data-loading={!bodyAnims || undefined}
+      data-loading={!rig || undefined}
       style={style}
       role="img"
     />
