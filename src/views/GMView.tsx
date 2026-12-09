@@ -10,7 +10,7 @@ import { Button } from '../components/ui/Button';
 import panels from '../components/gm/Panels.module.css';
 import styles from './GMView.module.css';
 
-const openPlayerScreen = () => window.open(`${location.pathname}#/telao`, 'fabula-rag-telao', 'popup,width=1280,height=720');
+const openPlayerScreen = () => window.open(`${location.pathname}#/telao`, 'ragna-ultima-telao', 'popup,width=1280,height=720');
 
 export function GMView() {
   const encounter = useActiveEncounter();
@@ -22,7 +22,7 @@ export function GMView() {
     <div className={styles.layout}>
       <header className={styles.topbar}>
         <h1 className={styles.title}>
-          Fabula <span>Ragnarok</span>
+          Ragna <span>Ultima</span>
         </h1>
         <div className={styles.topActions}>
           <Button variant="primary" onClick={openPlayerScreen}>

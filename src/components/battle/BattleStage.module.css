@@ -1,4 +1,4 @@
-/* Ocupa o espaço disponível e centraliza a cena 16:9 dentro dele (letterbox). */
+/* Ocupa o espaço disponível e centraliza a cena (letterbox). */
 .viewport {
   container-type: size;
   display: grid;
@@ -9,15 +9,25 @@
   background: #05070f;
 }
 
+/*
+ * Altura da cena: o maior 16:9 que cabe. 1 pixel de sprite (e a unidade de tamanho da interface)
+ * = 1/450 dessa altura. Os valores são resolvidos onde usados, sempre medindo o mesmo tamanho.
+ */
+.frame {
+  --scene-h: min(100cqw * 9 / 16, 100cqh);
+  --scene-u: calc(var(--scene-h) / 450);
+  --u: var(--scene-u);
+  --px: var(--u);
+  position: relative;
+  width: calc(var(--scene-h) * 16 / 9);
+}
+
 .stage {
   container-type: size;
   position: relative;
-  width: min(100cqw, 100cqh * 16 / 9);
+  width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  /* 1 pixel de sprite (e a unidade de tamanho da interface) = 1/450 da altura da cena. */
-  --u: calc(100cqh / 450);
-  --px: var(--u);
   /* Cenário padrão: céu + campo em perspectiva. */
   background:
     linear-gradient(180deg, transparent 52%, rgba(0, 0, 0, 0.15) 100%),
@@ -58,4 +68,38 @@
   position: absolute;
   translate: -50% -100%;
   --px: calc(var(--u) * var(--depth, 1));
+}
+
+/*
+ * Telas mais altas que 16:9 (tablet 4:3, retrato): a janela de status sai de cima da cena e vai para
+ * baixo dela, maior e mais legível. Se não couber, rola dentro do espaço que sobra.
+ */
+@container (aspect-ratio < 1.6) {
+  /*
+   * A cena encolhe o suficiente para a janela caber embaixo: a janela mede ~(70 + 25,5 × linhas)
+   * unidades da cena, e a unidade é 1/450 da altura da cena.
+   */
+  .frame {
+    --panel-u: calc(70 + 25.5 * var(--rows, 2));
+    --scene-h: min(100cqw * 9 / 16, 100cqh / (1 + var(--panel-u) / 450));
+    display: flex;
+    flex-direction: column;
+    max-height: 100cqh;
+  }
+
+  .frame > footer {
+    --u: calc(var(--scene-u) * 1.05);
+    position: static;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    max-height: calc(100cqh - var(--scene-h));
+    padding-top: calc(10 * var(--u));
+    overflow-y: auto;
+    background: #05070f;
+  }
+
+  /* Com altura sobrando, valor e barra ficam empilhados: barras largas e legíveis. */
+  .frame > footer td > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(3 * var(--u));
+  }
 }

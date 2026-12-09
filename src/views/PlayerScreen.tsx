@@ -2,8 +2,22 @@ import { useActiveEncounter } from '../store/appStore';
 import { BattleStage } from '../components/battle/BattleStage';
 import styles from './PlayerScreen.module.css';
 
-const toggleFullscreen = () =>
-  document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+// Safari (iPad) ainda usa os nomes com prefixo em algumas versões.
+type WebkitDocument = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
+type WebkitElement = HTMLElement & { webkitRequestFullscreen?: () => void };
+
+const toggleFullscreen = () => {
+  const doc = document as WebkitDocument;
+  const root = document.documentElement as WebkitElement;
+  if (doc.fullscreenElement ?? doc.webkitFullscreenElement) {
+    if (doc.exitFullscreen) void doc.exitFullscreen();
+    else doc.webkitExitFullscreen?.();
+  } else if (root.requestFullscreen) {
+    void root.requestFullscreen().catch(() => undefined);
+  } else {
+    root.webkitRequestFullscreen?.();
+  }
+};
 
 /** Telão dos jogadores: somente leitura, sincronizado com a janela do mestre. */
 export function PlayerScreen() {

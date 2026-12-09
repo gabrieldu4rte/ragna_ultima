@@ -28,6 +28,12 @@ body,
   height: 100%;
 }
 
+body {
+  /* Evita o "elástico" da rolagem e o zoom por toque duplo no tablet. */
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
 button,
 input,
 select {

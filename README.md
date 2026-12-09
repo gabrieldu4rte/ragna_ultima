@@ -1,4 +1,4 @@
-# Fabula Ragnarok — Tela de Batalha
+# Ragna Ultima — Tela de Batalha
 
 Tela de combate estilo JRPG para mesas de **Fabula Ultima** ambientadas em **Ragnarok Online**.
 O mestre monta encontros numa janela de controle e projeta um "telão" sincronizado para os jogadores.
@@ -29,6 +29,14 @@ Deploy na Vercel: importe o repositório — `vercel.json` já define Vite/`dist
 
 Regras de Fabula Ultima embutidas: **Crise** com PV ≤ metade, KO em 0 PV, PI apenas para heróis,
 e inimigos repetidos recebem sufixo (Esporo A, Esporo B…).
+
+### Telão no tablet (iPad)
+
+O telão (`#/telao`) foi pensado para um iPad (tela 4:3). Em telas mais altas que 16:9, a cena ocupa a
+largura toda e a janela de status vai para baixo dela, em vez de ficar sobre o chão. A cena encolhe
+o necessário para a janela caber, conforme o número de heróis. Para tirar a barra do Safari, use
+**Compartilhar → Adicionar à Tela de Início**: o atalho abre direto no telão, em tela cheia e na
+horizontal. O botão ⛶ no topo também tenta a tela cheia.
 
 ## Personagens (classe + cabelo)
 

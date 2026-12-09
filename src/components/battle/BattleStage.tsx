@@ -15,11 +15,18 @@ interface BattleStageProps {
 }
 
 const slotStyle = ({ x, y, depth }: Slot): CSSProperties =>
-  ({ left: `${x * 100}%`, top: `${y * 100}%`, zIndex: Math.round(y * 100), '--depth': depth }) as CSSProperties;
+  ({
+    left: `${x * 100}%`,
+    top: `${y * 100}%`,
+    zIndex: Math.round(y * 100),
+    '--depth': depth,
+  }) as CSSProperties;
 
 /**
  * Cena 16:9 que se ajusta ao espaço disponível. As unidades pisam na faixa de chão do cenário e
  * tudo (sprites, textos, janelas) escala com a altura da cena, então nada escapa dela.
+ * Em telas largas a janela de status fica sobre a base da cena; em telas mais altas que 16:9
+ * (tablet 4:3, retrato) ela vai para baixo da cena, aproveitando o espaço que sobraria.
  */
 export const BattleStage = memo(function BattleStage({ encounter, gmView = false, selectedId, onSelect }: BattleStageProps) {
   const background = findBackground(encounter.background);
@@ -45,29 +52,31 @@ export const BattleStage = memo(function BattleStage({ encounter, gmView = false
 
   return (
     <div className={styles.viewport}>
-      <section className={styles.stage} style={style} data-custom-bg={!!background || undefined} aria-label={encounter.name}>
-        <header className={styles.banner}>
-          <span>{encounter.name}</span>
-          <span className={styles.round}>Rodada {encounter.round}</span>
-        </header>
+      <div className={styles.frame} style={{ '--rows': Math.max(1, heroes.length, Math.ceil(enemies.length / 2)) } as CSSProperties}>
+        <section className={styles.stage} style={style} data-custom-bg={!!background || undefined} aria-label={encounter.name}>
+          <header className={styles.banner}>
+            <span>{encounter.name}</span>
+            <span className={styles.round}>Rodada {encounter.round}</span>
+          </header>
 
-        {background && <SceneEffects lights={background.lights} mists={background.mists} />}
+          {background && <SceneEffects lights={background.lights} mists={background.mists} />}
 
-        {placed.map(({ combatant: c, slot }) => (
-          <div key={c.id} className={styles.slot} style={slotStyle(slot)}>
-            <BattleUnit
-              combatant={c}
-              // Heróis já têm PV/PM/PI na janela de baixo; sob os pés fica só o nome.
-              showHp={c.side === 'enemy' && (gmView || encounter.showEnemyHp)}
-              gmView={gmView}
-              selected={selectedId === c.id}
-              onSelect={onSelect}
-            />
-          </div>
-        ))}
+          {placed.map(({ combatant: c, slot }) => (
+            <div key={c.id} className={styles.slot} style={slotStyle(slot)}>
+              <BattleUnit
+                combatant={c}
+                // Heróis já têm PV/PM/PI na janela de baixo; sob os pés fica só o nome.
+                showHp={c.side === 'enemy' && (gmView || encounter.showEnemyHp)}
+                gmView={gmView}
+                selected={selectedId === c.id}
+                onSelect={onSelect}
+              />
+            </div>
+          ))}
+        </section>
 
         <BattlePanel heroes={heroes} enemies={enemies} />
-      </section>
+      </div>
     </div>
   );
 });
