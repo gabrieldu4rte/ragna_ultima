@@ -14,11 +14,100 @@
 
 .waiting {
   margin: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
   height: 100%;
   font-family: 'Press Start 2P', monospace;
   color: #fff;
+  text-align: center;
+}
+
+.waiting p {
+  margin: 0;
+}
+
+.room {
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.link {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-family: 'Nunito', system-ui, sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Aviso discreto de reconexão; a cena continua com o último estado recebido. */
+.status {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(120, 20, 20, 0.85);
+  color: #fff;
+  font-size: 13px;
+}
+
+.join {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  width: min(420px, 90%);
+  height: 100%;
+  margin: 0 auto;
+}
+
+.join h1 {
+  margin: 0 0 12px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 22px;
+  text-align: center;
+}
+
+.join h1 span {
+  color: var(--accent);
+}
+
+.join label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.join input {
+  padding: 14px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 20px;
+  text-align: center;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.join button {
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #1b1b2f;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
 }
 
 .fullscreen {

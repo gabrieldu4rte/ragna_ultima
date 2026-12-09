@@ -79,3 +79,52 @@
     aspect-ratio: 16 / 9;
   }
 }
+
+/*
+ * Celular: a cena fica presa no topo enquanto os painéis rolam por baixo, e os controles do
+ * combatente tocado aparecem logo abaixo dela.
+ */
+@media (max-width: 700px) {
+  .layout {
+    gap: 10px;
+    padding: 8px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    gap: 8px;
+  }
+
+  .title {
+    font-size: 12px;
+  }
+
+  .topActions :global(button) {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .main {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 -8px;
+    background: var(--bg);
+  }
+
+  .stageFrame {
+    border-radius: 0;
+    border-inline: none;
+  }
+
+  .inspector,
+  .sidebar {
+    overflow: visible;
+  }
+
+  .selectedPanel {
+    order: -1;
+    /* Para a rolagem automática parar logo abaixo da cena fixa (16:9 da largura). */
+    scroll-margin-top: calc(100vw * 9 / 16 + 10px);
+  }
+}

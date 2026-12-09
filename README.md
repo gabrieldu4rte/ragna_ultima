@@ -30,13 +30,43 @@ Deploy na Vercel: importe o repositório — `vercel.json` já define Vite/`dist
 Regras de Fabula Ultima embutidas: **Crise** com PV ≤ metade, KO em 0 PV, PI apenas para heróis,
 e inimigos repetidos recebem sufixo (Esporo A, Esporo B…).
 
+### Telão em outro aparelho (Supabase)
+
+Com as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` definidas (na Vercel e, para
+desenvolvimento, em `.env.local`), o mestre controla de um aparelho e o telão roda em outro:
+
+1. No painel do mestre (celular), o quadro **Telão** mostra o código da sala (ex.: `K7Q2-M9XP`) e o
+   botão **Enviar link do telão**, que abre o menu de compartilhar do celular ou copia o link.
+2. No tablet, abra o link, ou acesse `/#/telao` e digite o código. O tablet lembra a sala.
+3. Cada mudança do mestre chega ao telão em tempo real. Se a conexão cair, o telão mostra um aviso,
+   reconecta sozinho e busca o estado atual. **Nova sala** troca o código.
+
+Só o encontro ativo vai para a nuvem (tabela `rooms`, uma linha por sala); fichas e encontros
+continuam salvos no aparelho do mestre. Sem as variáveis, o telão sincroniza apenas com outra
+aba/janela do mesmo navegador, como antes. O SQL da tabela:
+
+```sql
+create table public.rooms (id text primary key, state jsonb not null, updated_at timestamptz not null default now());
+alter table public.rooms enable row level security;
+create policy "ler salas" on public.rooms for select to anon using (true);
+create policy "criar salas" on public.rooms for insert to anon with check (true);
+create policy "atualizar salas" on public.rooms for update to anon using (true) with check (true);
+alter publication supabase_realtime add table public.rooms;
+```
+
+Quem souber o código pode ver (e, tecnicamente, alterar) a sala. O plano gratuito do Supabase
+pausa projetos após 7 dias sem uso; se o telão não conectar, reative o projeto no painel.
+
+No celular, o painel do mestre mantém a cena fixa no topo; ao tocar numa unidade, a tela rola até
+os controles dela.
+
 ### Telão no tablet (iPad)
 
 O telão (`#/telao`) foi pensado para um iPad (tela 4:3). Em telas mais altas que 16:9, a cena ocupa a
 largura toda e a janela de status vai para baixo dela, em vez de ficar sobre o chão. A cena encolhe
-o necessário para a janela caber, conforme o número de heróis. Para tirar a barra do Safari, use
-**Compartilhar → Adicionar à Tela de Início**: o atalho abre direto no telão, em tela cheia e na
-horizontal. O botão ⛶ no topo também tenta a tela cheia.
+o necessário para a janela caber, conforme o número de heróis. Para tirar a barra do Safari, abra o
+link da sala e use **Compartilhar → Adicionar à Tela de Início**: o atalho abre direto nessa sala, em
+tela cheia. O botão ⛶ no topo também tenta a tela cheia.
 
 ## Personagens (classe + cabelo)
 
@@ -127,6 +157,7 @@ fundo para a frente em zigue-zague (até 3 pistas), um pouco menores ao fundo.
 src/
   domain/      tipos e regras puras de Fabula Ultima
   store/       reducer puro + store mínimo (useSyncExternalStore), persistência e sync entre abas
+  sync/        sala na nuvem (Supabase): código, envio pelo mestre, escuta em tempo real pelo telão
   lib/         localStorage, ids, relógio de animação
   hooks/       resolução de imagens, poses, popups de dano
   components/

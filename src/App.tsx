@@ -10,5 +10,6 @@ const subscribeHash = (cb: () => void) => {
 /** Roteamento por hash: funciona em hospedagem estática (Vercel) sem rewrites. */
 export function App() {
   const hash = useSyncExternalStore(subscribeHash, () => location.hash);
-  return hash === '#/telao' ? <PlayerScreen /> : <GMView />;
+  const [route = '', query = ''] = hash.split('?');
+  return route === '#/telao' ? <PlayerScreen query={new URLSearchParams(query)} /> : <GMView />;
 }

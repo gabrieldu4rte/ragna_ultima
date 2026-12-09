@@ -1,0 +1,39 @@
+.code {
+  margin: 0;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 20px;
+  letter-spacing: 2px;
+  text-align: center;
+  color: var(--accent);
+  user-select: all;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e0a33b;
+}
+
+.status[data-status='online']::before {
+  background: var(--success);
+}
+
+.status[data-status='offline']::before {
+  background: var(--danger);
+}

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useActiveEncounter } from '../store/appStore';
 import { BattleStage } from '../components/battle/BattleStage';
 import { EncounterList } from '../components/gm/EncounterList';
@@ -7,16 +7,28 @@ import { EncounterControls } from '../components/gm/EncounterControls';
 import { CombatantControls } from '../components/gm/CombatantControls';
 import { Roster } from '../components/gm/Roster';
 import { Button } from '../components/ui/Button';
+import { RoomPanel } from '../components/gm/RoomPanel';
+import { cloudEnabled } from '../sync/cloud';
+import { playerScreenUrl, useRoomPublisher } from '../sync/publisher';
 import panels from '../components/gm/Panels.module.css';
 import styles from './GMView.module.css';
 
-const openPlayerScreen = () => window.open(`${location.pathname}#/telao`, 'ragna-ultima-telao', 'popup,width=1280,height=720');
+/** Com a nuvem, a janela do telão já entra na sala; sem ela, sincroniza pelo navegador. */
+const openPlayerScreen = (roomId: string) =>
+  window.open(roomId ? playerScreenUrl(roomId) : `${location.pathname}#/telao`, 'ragna-ultima-telao', 'popup,width=1280,height=720');
 
 export function GMView() {
   const encounter = useActiveEncounter();
+  const { roomId } = useRoomPublisher();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const handleSelect = useCallback((id: string) => setSelectedId((current) => (current === id ? null : id)), []);
   const selected = encounter?.combatants.find((c) => c.id === selectedId);
+  const selectedRef = useRef<HTMLElement>(null);
+
+  // No celular os controles ficam abaixo da cena fixa: ao tocar numa unidade, rola até eles.
+  useEffect(() => {
+    if (selectedId && matchMedia('(max-width: 700px)').matches) selectedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [selectedId]);
 
   return (
     <div className={styles.layout}>
@@ -25,7 +37,7 @@ export function GMView() {
           Ragna <span>Ultima</span>
         </h1>
         <div className={styles.topActions}>
-          <Button variant="primary" onClick={openPlayerScreen}>
+          <Button variant="primary" onClick={() => openPlayerScreen(roomId)}>
             Abrir telão dos jogadores ↗
           </Button>
         </div>
@@ -47,6 +59,7 @@ export function GMView() {
       </main>
 
       <aside className={styles.inspector}>
+        {cloudEnabled && <RoomPanel />}
         {encounter && (
           <>
             <EncounterControls encounter={encounter} />
@@ -55,7 +68,7 @@ export function GMView() {
               <Roster combatants={encounter.combatants} selectedId={selectedId} onSelect={handleSelect} />
             </section>
             {selected && (
-              <section className={panels.panel}>
+              <section ref={selectedRef} className={`${panels.panel} ${styles.selectedPanel}`}>
                 <CombatantControls encounterId={encounter.id} combatant={selected} />
               </section>
             )}
