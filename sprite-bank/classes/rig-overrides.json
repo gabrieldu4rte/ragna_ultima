@@ -54,5 +54,10 @@
     ],
     "hurtNeckOffset": { "x": 11, "y": -2 },
     "deadHeadOffset": { "x": 19, "y": 1 }
+  },
+  "Knight": {
+    "neckOffset": { "x": -3, "y": 0 },
+    "attackNeckOffset": { "x": -4, "y": 0 },
+    "deadHeadOffset": { "x": 24, "y": 4 }
   }
 }
