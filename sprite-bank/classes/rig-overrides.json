@@ -1,5 +1,5 @@
 {
-  "$comment": "Ajustes manuais por classe quando a detecção automática erra. ready/attack: { row (linha da folha, 0 = primeira) e group (índice do grupo na linha; negativo conta do fim) escolhem o grupo — sem eles vale o automático; flip: true espelha }. neckOffset: { x, y } desloca a cabeça nas poses de pé; attackNeckOffset soma um ajuste só no ataque; attackFrameOffsets: [{ x, y }, ...] soma um ajuste por quadro do ataque, na ordem da animação. Pixels da folha, x negativo = esquerda (para frente). deadHeadOffset: { x, y } posição do centro da cabeça deitada no KO em relação ao pescoço (padrão 2, -4); o pescoço do corpo deitado é o ponto mais alto do quadro.",
+  "$comment": "Ajustes manuais por classe quando a detecção automática erra. ready/attack: { row (linha da folha, 0 = primeira) e group (índice do grupo na linha; negativo conta do fim) escolhem o grupo — sem eles vale o automático; flip: true espelha }. neckOffset: { x, y } desloca a cabeça nas poses de pé; attackNeckOffset soma um ajuste só no ataque; attackFrameOffsets: [{ x, y }, ...] soma um ajuste por quadro do ataque, na ordem da animação; hurtNeckOffset soma um ajuste só na pose de dano. Pixels da folha, x negativo = esquerda (para frente). deadHeadOffset: { x, y } posição do centro da cabeça deitada no KO em relação ao pescoço (padrão 2, -4); o pescoço do corpo deitado é o ponto mais alto do quadro.",
   "Monk": {
     "ready": {
       "row": 6,
@@ -27,5 +27,32 @@
       { "x": -15, "y": 6 }
     ],
     "deadHeadOffset": { "x": 25, "y": 3 }
+  },
+  "Wizard": {
+    "neckOffset": { "x": -1, "y": 0 },
+    "attackNeckOffset": { "x": 0, "y": 0 },
+    "attackFrameOffsets": [
+      { "x": 0, "y": 0 },
+      { "x": 0, "y": 0 },
+      { "x": 1, "y": 0 },
+      { "x": 1, "y": 0 },
+      { "x": -12, "y": 8 },
+      { "x": -11, "y": 8 },
+      { "x": -14, "y": 8 }
+    ],
+    "deadHeadOffset": { "x": 13, "y": 1 }
+  },
+  "Hunter": {
+    "attackNeckOffset": { "x": 0, "y": 0 },
+    "attackFrameOffsets": [
+      { "x": 0, "y": 1 },
+      { "x": 0, "y": 0 },
+      { "x": 0, "y": 0 },
+      { "x": -2, "y": -11 },
+      { "x": 0, "y": -12 },
+      { "x": -5, "y": -9 }
+    ],
+    "hurtNeckOffset": { "x": 11, "y": -2 },
+    "deadHeadOffset": { "x": 19, "y": 1 }
   }
 }

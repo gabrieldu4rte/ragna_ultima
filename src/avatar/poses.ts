@@ -29,6 +29,8 @@ export interface RigOverrides {
   attackNeckOffset?: { x?: number; y?: number };
   /** Ajuste por quadro do ataque, na ordem da animação (somado aos anteriores). */
   attackFrameOffsets?: Array<{ x?: number; y?: number }>;
+  /** Ajuste adicional da cabeça só na pose de dano (somado a `neckOffset`). */
+  hurtNeckOffset?: { x?: number; y?: number };
   /** Centro da cabeça deitada no KO em relação ao toco do pescoço (padrão: DEFAULT_DEAD_HEAD_OFFSET). */
   deadHeadOffset?: { x?: number; y?: number };
 }
@@ -157,7 +159,9 @@ export function resolveBodyRig(rows: SheetRow[], pixels: PixelData, overrides?: 
   const base = { x: overrides?.neckOffset?.x ?? 0, y: overrides?.neckOffset?.y ?? 0 };
   const extra = { x: overrides?.attackNeckOffset?.x ?? 0, y: overrides?.attackNeckOffset?.y ?? 0 };
   const offsets = new Map<Frame, Point>();
-  for (const f of [...anims.ready, anims.hurt]) offsets.set(f, base);
+  for (const f of anims.ready) offsets.set(f, base);
+  const hurt = overrides?.hurtNeckOffset;
+  if (!offsets.has(anims.hurt)) offsets.set(anims.hurt, { x: base.x + (hurt?.x ?? 0), y: base.y + (hurt?.y ?? 0) });
   anims.attack.forEach((f, i) => {
     const frame = overrides?.attackFrameOffsets?.[i];
     offsets.set(f, { x: base.x + extra.x + (frame?.x ?? 0), y: base.y + extra.y + (frame?.y ?? 0) });
