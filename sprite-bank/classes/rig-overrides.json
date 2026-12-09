@@ -59,5 +59,11 @@
     "neckOffset": { "x": -3, "y": 0 },
     "attackNeckOffset": { "x": -4, "y": 0 },
     "deadHeadOffset": { "x": 24, "y": 4 }
+  },
+  "Blacksmith": {
+    "neckOffset": { "x": 1, "y": -4 },
+    "attackNeckOffset": { "x": 0, "y": 0 },
+    "hurtNeckOffset": { "x": -2, "y": 4 },
+    "deadHeadOffset": { "x": 10, "y": 2 }
   }
 }
