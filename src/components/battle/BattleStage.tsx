@@ -1,12 +1,11 @@
 import { memo, useMemo, type CSSProperties } from 'react';
-import type { Encounter } from '../../domain/types';
-import { useImageUrl } from '../../hooks/useImageUrl';
+import type { Combatant, Encounter } from '../../domain/types';
+import { DEFAULT_FLOOR, findBackground } from '../../scene/backgrounds';
+import { formation, type Slot } from '../../scene/formation';
+import { SceneEffects } from '../../scene/SceneEffects';
 import { BattleUnit } from './BattleUnit';
 import { BattlePanel } from './BattlePanel';
 import styles from './BattleStage.module.css';
-
-/** Inimigos por coluna; acima disso a fila continua numa segunda coluna, mais ao fundo. */
-const ENEMIES_PER_COLUMN = 4;
 
 interface BattleStageProps {
   encounter: Encounter;
@@ -15,8 +14,16 @@ interface BattleStageProps {
   onSelect?: (id: string) => void;
 }
 
+const slotStyle = ({ x, y, depth }: Slot): CSSProperties =>
+  ({ left: `${x * 100}%`, top: `${y * 100}%`, zIndex: Math.round(y * 100), '--depth': depth }) as CSSProperties;
+
+/**
+ * Cena 16:9 que se ajusta ao espaço disponível. As unidades pisam na faixa de chão do cenário e
+ * tudo (sprites, textos, janelas) escala com a altura da cena, então nada escapa dela.
+ */
 export const BattleStage = memo(function BattleStage({ encounter, gmView = false, selectedId, onSelect }: BattleStageProps) {
-  const background = useImageUrl(encounter.background);
+  const background = findBackground(encounter.background);
+  const floor = background?.floor ?? DEFAULT_FLOOR;
 
   const { heroes, enemies } = useMemo(() => {
     const visible = gmView ? encounter.combatants : encounter.combatants.filter((c) => !c.hidden);
@@ -26,39 +33,41 @@ export const BattleStage = memo(function BattleStage({ encounter, gmView = false
     };
   }, [encounter.combatants, gmView]);
 
-  const style = background ? ({ '--stage-bg': `url("${background}")` } as CSSProperties) : undefined;
+  const placed = useMemo(() => {
+    const place = (list: Combatant[]) => {
+      const slots = formation(list.length, list[0]?.side ?? 'hero', floor);
+      return list.map((c, i) => ({ combatant: c, slot: slots[i]! }));
+    };
+    return [...place(enemies), ...place(heroes)];
+  }, [enemies, heroes, floor]);
+
+  const style = background ? ({ '--stage-bg': `url("${background.url}")` } as CSSProperties) : undefined;
 
   return (
-    <section className={styles.stage} style={style} data-custom-bg={!!background || undefined} aria-label={encounter.name}>
-      <header className={styles.banner}>
-        <span>{encounter.name}</span>
-        <span className={styles.round}>Rodada {encounter.round}</span>
-      </header>
+    <div className={styles.viewport}>
+      <section className={styles.stage} style={style} data-custom-bg={!!background || undefined} aria-label={encounter.name}>
+        <header className={styles.banner}>
+          <span>{encounter.name}</span>
+          <span className={styles.round}>Rodada {encounter.round}</span>
+        </header>
 
-      <div className={styles.field}>
-        <div className={styles.enemies} style={{ '--count': enemies.length } as CSSProperties}>
-          {enemies.map((c, index) => (
-            <div key={c.id} className={styles.enemySlot} style={{ '--i': index % ENEMIES_PER_COLUMN } as CSSProperties}>
-              <BattleUnit
-                combatant={c}
-                showHp={gmView || encounter.showEnemyHp}
-                gmView={gmView}
-                selected={selectedId === c.id}
-                onSelect={onSelect}
-              />
-            </div>
-          ))}
-        </div>
-        <div className={styles.heroes}>
-          {heroes.map((c, index) => (
-            <div key={c.id} className={styles.heroSlot} style={{ '--i': index } as CSSProperties}>
-              <BattleUnit combatant={c} showHp gmView={gmView} selected={selectedId === c.id} onSelect={onSelect} />
-            </div>
-          ))}
-        </div>
-      </div>
+        {background && <SceneEffects lights={background.lights} mists={background.mists} />}
 
-      <BattlePanel heroes={heroes} enemies={enemies} />
-    </section>
+        {placed.map(({ combatant: c, slot }) => (
+          <div key={c.id} className={styles.slot} style={slotStyle(slot)}>
+            <BattleUnit
+              combatant={c}
+              // Heróis já têm PV/PM/PI na janela de baixo; sob os pés fica só o nome.
+              showHp={c.side === 'enemy' && (gmView || encounter.showEnemyHp)}
+              gmView={gmView}
+              selected={selectedId === c.id}
+              onSelect={onSelect}
+            />
+          </div>
+        ))}
+
+        <BattlePanel heroes={heroes} enemies={enemies} />
+      </section>
+    </div>
   );
 });

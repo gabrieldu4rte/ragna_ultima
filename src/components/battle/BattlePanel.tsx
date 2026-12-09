@@ -39,22 +39,28 @@ export const BattlePanel = memo(function BattlePanel({ heroes, enemies }: Battle
               <tr key={h.id} data-defeated={isDefeated(h) || undefined} data-crisis={crisis || undefined} data-acted={h.hasActed || undefined}>
                 <th scope="row">{h.name}</th>
                 <td>
-                  <span className={styles.value}>
-                    {h.hp}/{h.maxHp}
-                  </span>
-                  <Meter value={h.hp} max={h.maxHp} kind="hp" crisis={crisis} />
+                  <div>
+                    <span className={styles.value}>
+                      {h.hp}/{h.maxHp}
+                    </span>
+                    <Meter value={h.hp} max={h.maxHp} kind="hp" crisis={crisis} />
+                  </div>
                 </td>
                 <td>
-                  <span className={styles.value}>
-                    {h.mp}/{h.maxMp}
-                  </span>
-                  <Meter value={h.mp} max={h.maxMp} kind="mp" />
+                  <div>
+                    <span className={styles.value}>
+                      {h.mp}/{h.maxMp}
+                    </span>
+                    <Meter value={h.mp} max={h.maxMp} kind="mp" />
+                  </div>
                 </td>
                 <td>
-                  <span className={styles.value}>
-                    {h.ip}/{h.maxIp}
-                  </span>
-                  <Meter value={h.ip} max={h.maxIp} kind="ip" />
+                  <div>
+                    <span className={styles.value}>
+                      {h.ip}/{h.maxIp}
+                    </span>
+                    <Meter value={h.ip} max={h.maxIp} kind="ip" />
+                  </div>
                 </td>
               </tr>
             );

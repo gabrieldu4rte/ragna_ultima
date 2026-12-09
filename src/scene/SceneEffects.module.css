@@ -1,0 +1,72 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Halo de luz: gradiente radial somado ao cenário. Atrasos diferentes por luz evitam o sincronismo. */
+.light {
+  position: absolute;
+  width: calc(var(--size) * 100cqh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color) 0%, color-mix(in srgb, var(--color) 35%, transparent) 30%, transparent 70%);
+  mix-blend-mode: screen;
+  animation-delay: calc(var(--i) * -1.3s);
+}
+
+.light[data-kind='flicker'] {
+  animation-name: flicker;
+  animation-duration: 3.8s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.light[data-kind='wisp'] {
+  animation-name: wisp;
+  animation-duration: 4s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.mist {
+  position: absolute;
+  left: -25%;
+  width: 150%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 30% 60% at 20% 50%, var(--color), transparent 70%),
+    radial-gradient(ellipse 25% 50% at 55% 40%, var(--color), transparent 70%),
+    radial-gradient(ellipse 30% 55% at 85% 55%, var(--color), transparent 70%);
+  filter: blur(calc(1.2cqh));
+  animation: drift calc(26s + var(--i) * 9s) ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -7s);
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 0.57; scale: 1; }
+  22% { opacity: 0.7; scale: 1.035; }
+  45% { opacity: 0.54; scale: 0.985; }
+  68% { opacity: 0.68; scale: 1.03; }
+  85% { opacity: 0.58; scale: 1; }
+}
+
+@keyframes wisp {
+  0%, 100% { opacity: 0.5; scale: 0.95; transform: translateY(0); }
+  50% { opacity: 0.82; scale: 1.09; transform: translateY(-6%); }
+}
+
+@keyframes drift {
+  from { transform: translateX(-6%); opacity: 0.7; }
+  to { transform: translateX(6%); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light,
+  .mist {
+    animation: none;
+  }
+}

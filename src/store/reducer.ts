@@ -105,15 +105,12 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'encounter/create':
       return {
         ...state,
-        encounters: [...state.encounters, { id: action.id, name: action.name, background: '', round: 1, showEnemyHp: false, combatants: [] }],
+        encounters: [...state.encounters, { id: action.id, name: action.name, background: action.background, round: 1, showEnemyHp: false, combatants: [] }],
         activeEncounterId: action.id,
       };
 
-    case 'encounter/rename':
-      return updateEncounter(state, action.encounterId, (e) => ({ ...e, name: action.name }));
-
-    case 'encounter/setBackground':
-      return updateEncounter(state, action.encounterId, (e) => ({ ...e, background: action.background }));
+    case 'encounter/update':
+      return updateEncounter(state, action.encounterId, (e) => ({ ...e, name: action.name, background: action.background }));
 
     case 'encounter/toggleEnemyHp':
       return updateEncounter(state, action.encounterId, (e) => ({ ...e, showEnemyHp: !e.showEnemyHp }));

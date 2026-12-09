@@ -1,7 +1,7 @@
 .canvas {
   display: block;
-  width: calc(var(--avatar-w) * var(--avatar-scale) * 1px);
-  height: calc(var(--avatar-h) * var(--avatar-scale) * 1px);
+  width: calc(var(--avatar-w) * var(--avatar-scale) * var(--px, 1px));
+  height: calc(var(--avatar-h) * var(--avatar-scale) * var(--px, 1px));
   image-rendering: pixelated;
 }
 

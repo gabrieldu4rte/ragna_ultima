@@ -1,9 +1,9 @@
 .track {
-  height: 6px;
+  height: calc(6 * var(--u, 1px));
   width: 100%;
   background: rgba(0, 0, 0, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 3px;
+  border-radius: calc(3 * var(--u, 1px));
   overflow: hidden;
 }
 

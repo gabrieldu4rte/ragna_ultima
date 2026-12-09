@@ -79,7 +79,7 @@ export interface Combatant {
 export interface Encounter {
   id: string;
   name: string;
-  /** Imagem de fundo (URL, /public ou idb:). Vazio usa o cenário padrão. */
+  /** Cenário: nome do arquivo em /sprite-bank/backgrounds. Vazio usa o campo padrão. */
   background: string;
   round: number;
   /** Exibe barras de PV dos inimigos para os jogadores (ex.: após a ação Estudar). */

@@ -17,12 +17,14 @@ Deploy na Vercel: importe o repositório — `vercel.json` já define Vite/`dist
 
 ## Uso
 
-1. **Biblioteca** (esquerda): fichas de heróis e monstros. `+` adiciona ao encontro ativo, `✎` edita.
-2. **Palco** (centro): clique numa unidade para selecioná-la.
-3. **Inspetor** (direita): rodadas, cenário, PV inimigo visível; dano/cura de PV/PM/PI, status
+1. **Encontros** (esquerda): `+ Novo` abre o menu da cena — nome + cenário. **Editar cena** (inspetor)
+   reabre o mesmo menu.
+2. **Biblioteca** (esquerda): fichas de heróis e monstros. `+` adiciona ao encontro ativo, `✎` edita.
+3. **Palco** (centro): clique numa unidade para selecioná-la.
+4. **Inspetor** (direita): rodadas, PV inimigo visível; dano/cura de PV/PM/PI, status
    (Atordoado, Enfurecido, Envenenado, Abalado, Lento, Fraco), "já agiu" e "oculto" (emboscadas).
    Digite um valor e tecle **Enter** para aplicar dano em PV.
-4. **Abrir telão dos jogadores** abre `#/telao` numa janela separada — compartilhe essa janela
+5. **Abrir telão dos jogadores** abre `#/telao` numa janela separada — compartilhe essa janela
    (Discord/OBS/projetor). Ela sincroniza automaticamente com o painel do mestre.
 
 Regras de Fabula Ultima embutidas: **Crise** com PV ≤ metade, KO em 0 PV, PI apenas para heróis,
@@ -97,19 +99,34 @@ dissolve no telão.
 Os sprites do Ragnarok Online não vêm no repositório: os arquivos dessa pasta são seus e vão junto
 no build/deploy.
 
+## Cenários
+
+Os cenários ficam em `sprite-bank/backgrounds/` (PNG, JPG ou WebP, em 16:9) e aparecem sozinhos no
+menu da cena. Em `sprite-bank/backgrounds/backgrounds.json`, cada arquivo pode ter `label` (nome
+exibido) e `floorTop`/`floorBottom`: a faixa do chão onde ficam os pés das unidades, em fração da
+altura da imagem. Efeitos opcionais dão vida ao cenário: `lights` (luzes que tremulam, `flicker`, ou
+fogos-fátuos que pulsam e flutuam, `wisp`, com posição, tamanho e cor) e `mists` (faixas de névoa que
+derivam devagar). Tudo em CSS, atrás das unidades, e desligado com "reduzir movimento" do sistema.
+
+A cena é sempre 16:9 e se ajusta à janela (com faixas pretas se sobrar espaço). Sprites, nomes e
+janelas escalam com a altura da cena — 1 pixel de sprite = 1/450 da altura —, então a proporção é a
+mesma no painel do mestre e no telão. Inimigos ficam à esquerda e heróis à direita, distribuídos do
+fundo para a frente em zigue-zague (até 3 pistas), um pouco menores ao fundo.
+
 ## Arquitetura
 
 ```
 src/
   domain/      tipos e regras puras de Fabula Ultima
   store/       reducer puro + store mínimo (useSyncExternalStore), persistência e sync entre abas
-  lib/         localStorage, IndexedDB de imagens (cenários), ids
+  lib/         localStorage, ids, relógio de animação
   hooks/       resolução de imagens, poses, popups de dano
   components/
     battle/    palco, unidades, painel estilo FF
     gm/        biblioteca, encontros, controles do mestre, editores de personagem e monstro
     ui/        Button, Modal (<dialog>), Meter
   avatar/      personagens em camadas: catálogo por nome de arquivo, fatiamento, poses, canvas
+  scene/       cenários (pasta + backgrounds.json) e formação das unidades no chão
   monster/     monstros: catálogo (folhas + monsters.json), canvas com ponto de apoio fixo
   views/       GMView (mestre) e PlayerScreen (telão)
 ```
@@ -117,4 +134,4 @@ src/
 - Estado único em um reducer puro, testado com Vitest.
 - Componentes assinam só a fatia do estado que usam; unidades são `memo`.
 - Animações em canvas com um único relógio compartilhado — nenhum re-render do React por quadro.
-- Persistência em `localStorage` com debounce; imagens no IndexedDB (sem limite de ~5 MB).
+- Persistência em `localStorage` com debounce.

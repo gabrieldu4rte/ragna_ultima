@@ -127,19 +127,14 @@
   gap: 6px;
 }
 
-.fileButton {
-  flex-direction: row;
-  padding: 3px 8px;
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
+.sceneInfo {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
-.fileButton:focus-within {
-  outline: 2px solid var(--accent);
+.sceneInfo strong {
+  color: var(--text, #fff);
 }
 
 .empty {

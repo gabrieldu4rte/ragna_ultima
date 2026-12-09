@@ -8,9 +8,8 @@ export type Action =
   | { type: 'template/upsert'; template: CombatantTemplate }
   | { type: 'template/remove'; templateId: string }
   // Encontros
-  | { type: 'encounter/create'; id: string; name: string }
-  | { type: 'encounter/rename'; encounterId: string; name: string }
-  | { type: 'encounter/setBackground'; encounterId: string; background: string }
+  | { type: 'encounter/create'; id: string; name: string; background: string }
+  | { type: 'encounter/update'; encounterId: string; name: string; background: string }
   | { type: 'encounter/toggleEnemyHp'; encounterId: string }
   | { type: 'encounter/remove'; encounterId: string }
   | { type: 'encounter/duplicate'; encounterId: string; newId: string }

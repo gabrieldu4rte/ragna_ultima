@@ -1,7 +1,7 @@
 .list {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
+  gap: calc(3 * var(--u, 1px));
   justify-content: center;
   list-style: none;
   margin: 0;
@@ -10,10 +10,10 @@
 
 .badge {
   font-family: 'Press Start 2P', monospace;
-  font-size: 7px;
+  font-size: calc(7 * var(--u, 1px));
   color: #fff;
-  padding: 3px 4px;
-  border-radius: 3px;
+  padding: calc(3 * var(--u, 1px)) calc(4 * var(--u, 1px));
+  border-radius: calc(3 * var(--u, 1px));
   border: 1px solid rgba(0, 0, 0, 0.5);
   text-shadow: 1px 1px 0 #000;
 }

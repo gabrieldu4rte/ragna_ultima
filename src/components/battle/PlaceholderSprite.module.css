@@ -1,6 +1,6 @@
 .token {
-  width: 72px;
-  height: 81px;
+  width: calc(64 * var(--px, 1px));
+  height: calc(72 * var(--px, 1px));
   display: block;
 }
 
