@@ -65,5 +65,20 @@
     "attackNeckOffset": { "x": 0, "y": 0 },
     "hurtNeckOffset": { "x": -2, "y": 4 },
     "deadHeadOffset": { "x": 10, "y": 2 }
+  },
+  "Assassin": {
+    "neckOffset": { "x": -4, "y": 0 },
+    "attackNeckOffset": { "x": -4, "y": 5 },
+    "attackFrameOffsets": [
+      { "x": 4, "y": -5 },
+      { "x": 4, "y": -5 },
+      { "x": 0, "y": 0 },
+      { "x": 0, "y": 0 },
+      { "x": 0, "y": 0 },
+      { "x": 0, "y": 0 },
+      { "x": 0, "y": 0 }
+    ],
+    "hurtNeckOffset": { "x": -2, "y": 4 },
+    "deadHeadOffset": { "x": 10, "y": 2 }
   }
 }
