@@ -13,8 +13,9 @@ export interface BodyAnimations {
 
 /** Escolha manual de um grupo da folha: linha e índice do grupo (negativo conta do fim). */
 export interface GroupRef {
-  row: number;
-  group: number;
+  /** Linha + grupo escolhem um grupo manualmente; sem eles, vale a detecção automática. */
+  row?: number;
+  group?: number;
   /** Espelha o grupo (para quadros que olham para o lado oposto). */
   flip?: boolean;
 }
@@ -24,6 +25,10 @@ export interface RigOverrides {
   attack?: GroupRef;
   /** Desloca a cabeça (em pixels da folha, já na direção exibida) nas poses de pé. */
   neckOffset?: { x?: number; y?: number };
+  /** Ajuste adicional da cabeça só nos quadros de ataque (somado a `neckOffset`). */
+  attackNeckOffset?: { x?: number; y?: number };
+  /** Centro da cabeça deitada no KO em relação ao toco do pescoço (padrão: DEFAULT_DEAD_HEAD_OFFSET). */
+  deadHeadOffset?: { x?: number; y?: number };
 }
 
 /** Animações do corpo + ponto do pescoço de cada quadro usado. */
@@ -31,8 +36,10 @@ export interface BodyRig extends BodyAnimations {
   neck: Map<Frame, Point>;
   /** Quadros desenhados espelhados. */
   flipped: Set<Frame>;
-  /** Ajuste manual da cabeça nas poses de pé. */
-  neckOffset: Point;
+  /** Ajuste manual da cabeça por quadro (poses de pé), na direção exibida. */
+  offsets: Map<Frame, Point>;
+  /** Centro da cabeça deitada em relação ao pescoço no KO. */
+  deadHeadOffset: Point;
 }
 
 export interface HeadFrames {
@@ -71,9 +78,11 @@ const actionGroups = (rows: SheetRow[], from: number) =>
  */
 export function resolveBodyAnimations(rows: SheetRow[], pixels?: PixelData, overrides: RigOverrides = {}): BodyAnimations | null {
   const pickRef = (ref?: GroupRef) => {
-    const groups = ref ? rows[ref.row]?.groups : undefined;
-    return groups ? groups[ref!.group < 0 ? groups.length + ref!.group : ref!.group] : undefined;
+    if (ref?.row === undefined || ref.group === undefined) return undefined;
+    const groups = rows[ref.row]?.groups;
+    return groups?.[ref.group < 0 ? groups.length + ref.group : ref.group];
   };
+
   const stand = rows[0]?.frames;
   const idle = stand?.[1] ?? stand?.[0];
   if (!idle) return null;
@@ -132,24 +141,34 @@ export function resolveBodyRig(rows: SheetRow[], pixels: PixelData, overrides?: 
   if (!anims) return null;
   const reference = anims.ready[0]!;
   // O pescoço do quadro de referência vem da cor de pele (ombreiras e capuzes podem ficar mais altos).
-  const start = findNeckBySkin(pixels, reference, 'upright') ?? reference.top;
+  const start = findNeckBySkin(pixels, reference) ?? reference.top;
   const neck = trackNeck(pixels, reference, anims.ready, start);
   for (const [frame, point] of trackNeck(pixels, reference, anims.attack, start)) if (!neck.has(frame)) neck.set(frame, point);
   // Dano e KO mudam muito a pose: detecção direta, com rastreamento como reserva.
-  neck.set(anims.hurt, findNeckBySkin(pixels, anims.hurt, 'upright') ?? trackNeck(pixels, reference, [anims.hurt], start).get(anims.hurt)!);
-  if (anims.dead !== anims.hurt) {
-    neck.set(anims.dead, findNeckBySkin(pixels, anims.dead, 'lying') ?? anims.dead.side);
-  }
+  neck.set(anims.hurt, findNeckBySkin(pixels, anims.hurt) ?? trackNeck(pixels, reference, [anims.hurt], start).get(anims.hurt)!);
+  // KO: o corpo fica deitado na diagonal (pés embaixo à esquerda), com o pescoço no ponto mais alto.
+  // A cor de pele não serve aqui — roupas rosadas (ex.: Arruaceiro) passam no teste de pele.
+  if (anims.dead !== anims.hurt) neck.set(anims.dead, anims.dead.top);
   const flipped = new Set<Frame>();
   if (overrides?.ready?.flip) anims.ready.forEach((f) => flipped.add(f));
   if (overrides?.attack?.flip) anims.attack.forEach((f) => flipped.add(f));
-  const neckOffset = { x: overrides?.neckOffset?.x ?? 0, y: overrides?.neckOffset?.y ?? 0 };
-  return { ...anims, neck, flipped, neckOffset };
+  const base = { x: overrides?.neckOffset?.x ?? 0, y: overrides?.neckOffset?.y ?? 0 };
+  const extra = { x: overrides?.attackNeckOffset?.x ?? 0, y: overrides?.attackNeckOffset?.y ?? 0 };
+  const offsets = new Map<Frame, Point>();
+  for (const f of [...anims.ready, anims.hurt]) offsets.set(f, base);
+  for (const f of anims.attack) offsets.set(f, { x: base.x + extra.x, y: base.y + extra.y });
+  const deadHeadOffset = {
+    x: overrides?.deadHeadOffset?.x ?? DEFAULT_DEAD_HEAD_OFFSET.x,
+    y: overrides?.deadHeadOffset?.y ?? DEFAULT_DEAD_HEAD_OFFSET.y,
+  };
+  return { ...anims, neck, flipped, offsets, deadHeadOffset };
 }
 
 export const HEAD_FRONT_COL = 1;
 export const HEAD_DEAD_COL = 13;
-export const HEAD_COLS = [HEAD_FRONT_COL, HEAD_DEAD_COL] as const;
+/** Colunas alinhadas pelo rosto (a cabeça deitada mostra pouco rosto e usa posição fixa). */
+export const HEAD_COLS = [HEAD_FRONT_COL] as const;
+export const DEFAULT_DEAD_HEAD_OFFSET: Point = { x: 2, y: -4 };
 
 /** Folhas de cabeça: cada linha é um penteado; quadro 1 = frente-esquerda, 13 = deitado. */
 export function resolveHeadFrames(rows: SheetRow[], style: number): HeadFrames | null {

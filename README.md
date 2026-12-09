@@ -54,15 +54,21 @@ Como as folhas não trazem pontos de encaixe, o **pescoço é rastreado quadro a
 pescoço/gola da pose de batalha vira um molde, procurado em cada quadro perto da posição anterior —
 assim a cabeça acompanha o corpo mesmo quando braços ou armas sobem acima dele. O ponto de
 partida é o "toco" do pescoço, achado pela cor de pele (ombreiras e capuzes podem ficar mais altos);
-no KO, o toco mais próximo do canto superior direito do corpo deitado.
+no KO, o ponto mais alto do corpo deitado (a cor de pele não serve ali: roupas rosadas passam no teste).
 
 Nas folhas de cabeça só o cabelo muda entre penteados — o rosto é idêntico. Cada penteado é alinhado
 ao penteado 1 comparando os pixels do rosto, então cabelos longos não deslocam mais a cabeça.
 
 Se a detecção errar para alguma classe, corrija em `sprite-bank/classes/rig-overrides.json`:
-`ready`/`attack` escolhem o grupo (`row`, `group`, `flip` para espelhar) e `neckOffset` desloca a
-cabeça nas poses de pé. Hoje: o Monge usa o 1º grupo da linha 6 espelhado e o Arruaceiro tem a cabeça
-3 px à esquerda. "Cabeça X/Y" no editor ajusta o resultado por personagem. No telão:
+`ready`/`attack` escolhem o grupo (`row`, `group`; sem eles vale o automático) e `flip` espelha;
+`neckOffset` desloca a cabeça nas poses de pé, `attackNeckOffset` soma um ajuste só no ataque e
+`deadHeadOffset` define o centro da cabeça deitada no KO em relação ao pescoço (padrão 2, -4 — o
+mesmo para todas as cores e penteados). No KO o corpo fica deitado na diagonal, e o pescoço é o
+ponto mais alto do corpo.
+Hoje: o Monge usa o 1º grupo da linha 6 e o ataque automático, ambos espelhados; o Arruaceiro tem a
+cabeça 3 px à esquerda (mais 5 px no ataque). "Cabeça X/Y" no editor ajusta o resultado por personagem.
+
+No telão:
 **⚔ Atacar** e **✦ Magia** (controles do combatente) tocam a animação; perder PV toca "dano";
 PV 0 mostra o KO.
 

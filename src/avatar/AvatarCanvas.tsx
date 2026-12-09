@@ -3,7 +3,7 @@ import type { AvatarConfig } from '../domain/types';
 import { onTick } from '../lib/ticker';
 import { findBody, findHeadUrl } from './catalog';
 import { useBodySheet, useHeadSheet } from './sheet';
-import { ATTACK_FPS, HEAD_DEAD_COL, HEAD_FRONT_COL, READY_FPS, resolveHeadFrames, type Pose } from './poses';
+import { ATTACK_FPS, HEAD_FRONT_COL, READY_FPS, resolveHeadFrames, type Pose } from './poses';
 import type { Frame } from './segment';
 import styles from './AvatarCanvas.module.css';
 
@@ -13,9 +13,6 @@ const HEIGHT = 104;
 const GROUND = HEIGHT - 4;
 /** Quanto a cabeça sobrepõe a gola do corpo. */
 const NECK_OVERLAP = 6;
-/** No KO, posição do pescoço dentro da cabeça deitada (frações da largura/altura). */
-const DEAD_NECK_X = 0.3;
-const DEAD_NECK_Y = 0.75;
 
 interface AvatarCanvasProps {
   avatar: AvatarConfig;
@@ -62,14 +59,14 @@ export const AvatarCanvas = memo(function AvatarCanvas({ avatar, pose = 'idle', 
 
       const neck = rig.neck.get(frame) ?? frame.top;
       const localX = mirrored ? frame.w - (neck.x - frame.x) : neck.x - frame.x;
-      const upright = pose !== 'dead';
-      const nx = bx + localX + headOffsetX + (upright ? rig.neckOffset.x : 0);
-      const ny = by + (neck.y - frame.y) + headOffsetY + (upright ? rig.neckOffset.y : 0);
+      const offset = pose === 'dead' ? rig.deadHeadOffset : rig.offsets.get(frame);
+      const nx = bx + localX + headOffsetX + (offset?.x ?? 0);
+      const ny = by + (neck.y - frame.y) + headOffsetY + (offset?.y ?? 0);
       if (pose === 'dead') {
-        // Corpo deitado com a cabeça para a direita: o pescoço da cabeça deitada fica no toco do corpo.
+        // Corpo deitado com a cabeça para a direita: o centro da cabeça deitada fica num ponto fixo
+        // em relação ao toco do pescoço — igual para todas as cores e penteados.
         const hf = headFrames.dead;
-        const a = head.align.get(`${avatar.hairStyle}:${HEAD_DEAD_COL}`) ?? { dx: 0, dy: 0 };
-        blit(head, hf, nx - hf.w * DEAD_NECK_X - a.dx, ny - hf.h * DEAD_NECK_Y - a.dy);
+        blit(head, hf, nx - hf.w / 2, ny - hf.h / 2);
         return;
       }
       const hf = headFrames.front;

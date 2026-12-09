@@ -165,17 +165,11 @@ function skinClusters({ width, data }: PixelData, f: Frame): SkinCluster[] {
 }
 
 /**
- * Localiza o "toco" do pescoço pela cor de pele.
- * De pé: o grupo de pele mais alto na faixa central (mãos costumam ficar nas laterais).
- * Deitado (KO, cabeça para a direita): o grupo mais próximo do canto superior direito.
+ * Localiza o "toco" do pescoço de um quadro de pé pela cor de pele:
+ * o grupo de pele mais alto na faixa central (mãos costumam ficar nas laterais).
  */
-export function findNeckBySkin(pixels: PixelData, f: Frame, pose: 'upright' | 'lying'): Point | null {
-  const clusters = skinClusters(pixels, f);
-  if (pose === 'lying') {
-    const best = clusters.sort((a, b) => f.x + f.w - a.cx + (a.cy - f.y) - (f.x + f.w - b.cx + (b.cy - f.y)))[0];
-    return best ? { x: Math.round(best.cx), y: Math.round(best.cy) } : null;
-  }
-  const best = clusters
+export function findNeckBySkin(pixels: PixelData, f: Frame): Point | null {
+  const best = skinClusters(pixels, f)
     .filter((c) => c.cx >= f.x + f.w * 0.2 && c.cx <= f.x + f.w * 0.85 && c.top < f.y + f.h * 0.35)
     .sort((a, b) => a.top - b.top)[0];
   // A borda superior do grupo é o toco do pescoço; abaixo dele a pele pode se fundir com golas claras.
