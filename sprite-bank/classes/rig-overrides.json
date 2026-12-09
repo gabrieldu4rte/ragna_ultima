@@ -8,7 +8,18 @@
     },
     "attack": {
       "flip": true
-    }
+    },
+    "neckOffset": { "x": -2, "y": 3 },
+    "attackNeckOffset": { "x": 0, "y": 0 },
+    "attackFrameOffsets": [
+      { "x": 1, "y": 0 },
+      { "x": 0, "y": 0 },
+      { "x": 0, "y": 0 },
+      { "x": -3, "y": 4 },
+      { "x": -3, "y": 4 },
+      { "x": -3, "y": 4 }
+    ],
+    "deadHeadOffset": { "x": 13, "y": 1 }
   },
   "Rogue": {
     "neckOffset": { "x": -3, "y": 0 },
