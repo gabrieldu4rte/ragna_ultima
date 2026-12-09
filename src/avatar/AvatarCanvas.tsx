@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import type { AvatarConfig } from '../domain/types';
 import { onTick } from '../lib/ticker';
 import { findBody, findHeadUrl } from './catalog';
-import { useBodySheet, useHeadSheet } from './sheet';
+import { useBodySheet, useHeadAlignment, useHeadSheet } from './sheet';
 import { ATTACK_FPS, HEAD_FRONT_COL, READY_FPS, resolveHeadFrames, type Pose } from './poses';
 import type { Frame } from './segment';
 import styles from './AvatarCanvas.module.css';
@@ -30,6 +30,7 @@ export const AvatarCanvas = memo(function AvatarCanvas({ avatar, pose = 'idle', 
   const bodyPart = findBody(avatar.bodyId);
   const body = useBodySheet(bodyPart?.url, bodyPart?.name ?? '');
   const head = useHeadSheet(findHeadUrl(avatar.headFamily, avatar.hairColor));
+  const alignment = useHeadAlignment(avatar.headFamily);
   const headFrames = useMemo(() => (head ? resolveHeadFrames(head.rows, avatar.hairStyle) : null), [head, avatar.hairStyle]);
   const rig = body?.rig ?? null;
   const { headOffsetX, headOffsetY } = avatar;
@@ -70,7 +71,8 @@ export const AvatarCanvas = memo(function AvatarCanvas({ avatar, pose = 'idle', 
         return;
       }
       const hf = headFrames.front;
-      const a = head.align.get(`${avatar.hairStyle}:${HEAD_FRONT_COL}`) ?? { dx: 0, dy: 0 };
+      const key = `${avatar.hairStyle}:${HEAD_FRONT_COL}`;
+      const a = alignment?.get(key) ?? head.align.get(key) ?? { dx: 0, dy: 0 };
       blit(head, hf, nx - hf.w / 2 - a.dx, ny - hf.h + NECK_OVERLAP - a.dy);
     };
 
@@ -91,7 +93,7 @@ export const AvatarCanvas = memo(function AvatarCanvas({ avatar, pose = 'idle', 
       const index = sequence.loop ? step % sequence.frames.length : Math.min(step, sequence.frames.length - 1);
       if (index !== current) draw(sequence.frames[(current = index)]!);
     });
-  }, [body, rig, head, headFrames, pose, still, headOffsetX, headOffsetY, avatar.hairStyle]);
+  }, [body, rig, head, headFrames, pose, still, headOffsetX, headOffsetY, avatar.hairStyle, alignment]);
 
   const style = { '--avatar-scale': scale ?? avatar.scale, '--avatar-w': WIDTH, '--avatar-h': HEIGHT } as CSSProperties;
 

@@ -27,6 +27,8 @@ export interface RigOverrides {
   neckOffset?: { x?: number; y?: number };
   /** Ajuste adicional da cabeça só nos quadros de ataque (somado a `neckOffset`). */
   attackNeckOffset?: { x?: number; y?: number };
+  /** Ajuste por quadro do ataque, na ordem da animação (somado aos anteriores). */
+  attackFrameOffsets?: Array<{ x?: number; y?: number }>;
   /** Centro da cabeça deitada no KO em relação ao toco do pescoço (padrão: DEFAULT_DEAD_HEAD_OFFSET). */
   deadHeadOffset?: { x?: number; y?: number };
 }
@@ -156,7 +158,10 @@ export function resolveBodyRig(rows: SheetRow[], pixels: PixelData, overrides?: 
   const extra = { x: overrides?.attackNeckOffset?.x ?? 0, y: overrides?.attackNeckOffset?.y ?? 0 };
   const offsets = new Map<Frame, Point>();
   for (const f of [...anims.ready, anims.hurt]) offsets.set(f, base);
-  for (const f of anims.attack) offsets.set(f, { x: base.x + extra.x, y: base.y + extra.y });
+  anims.attack.forEach((f, i) => {
+    const frame = overrides?.attackFrameOffsets?.[i];
+    offsets.set(f, { x: base.x + extra.x + (frame?.x ?? 0), y: base.y + extra.y + (frame?.y ?? 0) });
+  });
   const deadHeadOffset = {
     x: overrides?.deadHeadOffset?.x ?? DEFAULT_DEAD_HEAD_OFFSET.x,
     y: overrides?.deadHeadOffset?.y ?? DEFAULT_DEAD_HEAD_OFFSET.y,
