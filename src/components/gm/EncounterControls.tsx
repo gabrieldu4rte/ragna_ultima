@@ -39,9 +39,9 @@ export const EncounterControls = memo(function EncounterControls({ encounter }: 
           size="sm"
           active={encounter.showEnemyHp}
           onClick={() => dispatch({ type: 'encounter/toggleEnemyHp', encounterId })}
-          title="Mostra as barras de PV dos inimigos no telão"
+          title="Mostra PV e PM dos inimigos no telão (ex.: após a ação Estudar)"
         >
-          PV inimigo visível
+          PV/PM inimigo visível
         </Button>
         <Button size="sm" onClick={restore}>
           Restaurar tudo

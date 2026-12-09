@@ -25,9 +25,12 @@ export function GMView() {
   const selected = encounter?.combatants.find((c) => c.id === selectedId);
   const selectedRef = useRef<HTMLElement>(null);
 
-  // No celular os controles ficam abaixo da cena fixa: ao tocar numa unidade, rola até eles.
+  // Os controles do combatente ficam no topo do inspetor: ao selecionar uma unidade, rola até eles
+  // (no celular, a rolagem para logo abaixo da cena fixa).
   useEffect(() => {
-    if (selectedId && matchMedia('(max-width: 700px)').matches) selectedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!selectedId) return;
+    const block = matchMedia('(max-width: 900px)').matches ? 'start' : 'nearest';
+    selectedRef.current?.scrollIntoView({ behavior: 'smooth', block });
   }, [selectedId]);
 
   return (

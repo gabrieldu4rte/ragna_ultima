@@ -50,7 +50,29 @@ export const BattleUnit = memo(function BattleUnit({ combatant, showHp, gmView =
       </div>
       <div className={styles.label}>
         <span className={styles.name}>{combatant.name}</span>
-        {showHp && <Meter value={combatant.hp} max={combatant.maxHp} kind="hp" crisis={crisis} />}
+        {showHp && (
+          // PV e PM do inimigo visíveis (ex.: após a ação Estudar): número + barra em uma linha cada.
+          <dl className={styles.stats}>
+            <dt>PV</dt>
+            <dd>
+              <span>
+                {combatant.hp}/{combatant.maxHp}
+              </span>
+              <Meter value={combatant.hp} max={combatant.maxHp} kind="hp" crisis={crisis} />
+            </dd>
+            {combatant.maxMp > 0 && (
+              <>
+                <dt>PM</dt>
+                <dd>
+                  <span>
+                    {combatant.mp}/{combatant.maxMp}
+                  </span>
+                  <Meter value={combatant.mp} max={combatant.maxMp} kind="mp" />
+                </dd>
+              </>
+            )}
+          </dl>
+        )}
         <StatusBadges statuses={combatant.statuses} />
       </div>
     </>

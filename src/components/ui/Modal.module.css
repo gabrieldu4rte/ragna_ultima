@@ -1,6 +1,9 @@
 .dialog {
   width: min(980px, 96vw);
   max-height: 92vh;
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: 0;
   color: var(--text);
   background: var(--surface);
@@ -18,6 +21,10 @@
 }
 
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -35,4 +42,22 @@
 
 .body {
   padding: 16px;
+}
+
+/* Celular: o modal ocupa a tela toda. */
+@media (max-width: 700px) {
+  .dialog,
+  .dialog[data-wide] {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+  }
+
+  .body {
+    padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+  }
 }

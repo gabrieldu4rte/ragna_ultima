@@ -1,13 +1,13 @@
-# Folhas de sprite do projeto
+# Project sprite sheets
 
-- `classes/` → corpos das classes (`... Classes (Male) - <Classe>.png`) e cabeças por cor
-  (`... Heads (<Família>) - <Cor>.png`). Ajustes de encaixe da cabeça: `classes/rig-overrides.json`.
-- `monsters/` → folhas de monstros (`... Enemies - <Nome>.png`). Os quadros de cada pose ficam em
-  `monsters/monsters.json`; um monstro só aparece no app depois de ter entrada lá.
+- `classes/`: class bodies (`... Classes (Male) - <Class>.png`) and heads per hair color
+  (`... Heads (<Family>) - <Color>.png`). Head-fitting fixes: `classes/rig-overrides.json`.
+- `monsters/`: monster sheets (`... Enemies - <Name>.png`). The frames of each pose are listed in
+  `monsters/monsters.json`; a monster only shows up in the app once it has an entry there.
+- `backgrounds/`: 16:9 backgrounds for the scene menu. Name, floor band and ambient effects:
+  `backgrounds/backgrounds.json`.
 
-- `backgrounds/` → cenários 16:9 do menu da cena. Nome e faixa de chão: `backgrounds/backgrounds.json`.
+See the main README for details.
 
-Detalhes no README principal.
-
-> Atenção: os arquivos desta pasta vão junto no build. Se fizer deploy público na Vercel,
-> eles ficam acessíveis a quem tiver o link.
+> Note: the files in this folder ship with the build. On a public Vercel deploy, anyone with the link
+> can access them.

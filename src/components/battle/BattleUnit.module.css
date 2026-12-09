@@ -124,6 +124,34 @@ button.unit[data-side='enemy'][data-defeated] {
   width: calc(80 * var(--u, 1px));
 }
 
+.stats {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: calc(2 * var(--u, 1px)) calc(4 * var(--u, 1px));
+  width: calc(124 * var(--u, 1px));
+  margin: 0;
+  padding: calc(3 * var(--u, 1px)) calc(5 * var(--u, 1px));
+  border-radius: calc(4 * var(--u, 1px));
+  background: rgba(5, 8, 30, 0.6);
+  font-family: 'Press Start 2P', monospace;
+  font-size: calc(7 * var(--u, 1px));
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.stats dt {
+  color: #9fb4ff;
+}
+
+.stats dd {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: calc(4 * var(--u, 1px));
+  margin: 0;
+}
+
 .name {
   font-family: 'Press Start 2P', monospace;
   font-size: calc(7 * var(--u, 1px));

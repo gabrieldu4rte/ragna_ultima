@@ -1,49 +1,65 @@
-# Ragna Ultima — Tela de Batalha
+# Ragna Ultima — Battle Screen
 
-Tela de combate estilo JRPG para mesas de **Fabula Ultima** ambientadas em **Ragnarok Online**.
-O mestre monta encontros numa janela de controle e projeta um "telão" sincronizado para os jogadores.
+A JRPG-style battle screen for **Fabula Ultima** tabletop sessions set in the world of **Ragnarok Online**.
+The game master (GM) runs encounters from a control panel, and the players watch a synced "big screen"
+(the *telão*), for example on a tablet.
 
-## Rodando
+The app's interface is in Brazilian Portuguese. Button names below are quoted as they appear in the
+UI, with a translation where it helps.
+
+## Running
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # testes do reducer/regras
-npm run build    # build de produção (dist/)
+npm test         # unit tests (rules, reducer, rigs, formation, sync)
+npm run build    # production build (dist/)
 ```
 
-Deploy na Vercel: importe o repositório — `vercel.json` já define Vite/`dist`. O roteamento é por hash
-(`#/telao`), então não precisa de rewrites.
+Deploying on Vercel: import the repository. `vercel.json` already sets up Vite and `dist`. Routing uses
+the URL hash (`#/telao`), so no rewrites are needed.
 
-## Uso
+## Usage
 
-1. **Encontros** (esquerda): `+ Novo` abre o menu da cena — nome + cenário. **Editar cena** (inspetor)
-   reabre o mesmo menu.
-2. **Biblioteca** (esquerda): fichas de heróis e monstros. `+` adiciona ao encontro ativo, `✎` edita.
-3. **Palco** (centro): clique numa unidade para selecioná-la.
-4. **Inspetor** (direita): rodadas, PV inimigo visível; dano/cura de PV/PM/PI, status
-   (Atordoado, Enfurecido, Envenenado, Abalado, Lento, Fraco), "já agiu" e "oculto" (emboscadas).
-   Digite um valor e tecle **Enter** para aplicar dano em PV.
-5. **Abrir telão dos jogadores** abre `#/telao` numa janela separada — compartilhe essa janela
-   (Discord/OBS/projetor). Ela sincroniza automaticamente com o painel do mestre.
+1. **Encontros** (encounters, left): `+ Novo` opens the scene menu, where you set a name and pick a
+   background. **Editar cena** (in the inspector) reopens the same menu.
+2. **Library** (left): hero and monster sheets. `+` adds a sheet to the active encounter, `✎` edits it.
+3. **Stage** (center): click a unit to select it.
+4. **Inspector** (right):
+   - rounds;
+   - **PV/PM inimigo visível**, which shows the enemies' HP and MP (numbers and bars) on the player
+     screen, for example after the *Study* action;
+   - HP/MP/IP damage and healing;
+   - statuses: Dazed, Enraged, Poisoned, Shaken, Slow, Weak;
+   - "already acted" and "hidden" (for ambushes).
 
-Regras de Fabula Ultima embutidas: **Crise** com PV ≤ metade, KO em 0 PV, PI apenas para heróis,
-e inimigos repetidos recebem sufixo (Esporo A, Esporo B…).
+   Type a value and press **Enter** to deal that much HP damage.
+5. **Abrir telão dos jogadores** opens the player screen (`#/telao`) in a separate window, already
+   synced with the GM panel.
 
-### Telão em outro aparelho (Supabase)
+Built-in Fabula Ultima rules: **Crisis** at HP ≤ half, KO at 0 HP, IP only for heroes, and repeated
+enemies get a letter suffix (Esporo A, Esporo B…).
 
-Com as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` definidas (na Vercel e, para
-desenvolvimento, em `.env.local`), o mestre controla de um aparelho e o telão roda em outro:
+On the player screen, **⚔ Atacar** (attack) and **✦ Magia** (spell) in the unit controls play the
+matching animation. Losing HP plays the "hurt" pose, and 0 HP shows the KO frame.
 
-1. No painel do mestre (celular), o quadro **Telão** mostra o código da sala (ex.: `K7Q2-M9XP`) e o
-   botão **Enviar link do telão**, que abre o menu de compartilhar do celular ou copia o link.
-2. No tablet, abra o link, ou acesse `/#/telao` e digite o código. O tablet lembra a sala.
-3. Cada mudança do mestre chega ao telão em tempo real. Se a conexão cair, o telão mostra um aviso,
-   reconecta sozinho e busca o estado atual. **Nova sala** troca o código.
+### Player screen on another device (Supabase)
 
-Só o encontro ativo vai para a nuvem (tabela `rooms`, uma linha por sala); fichas e encontros
-continuam salvos no aparelho do mestre. Sem as variáveis, o telão sincroniza apenas com outra
-aba/janela do mesmo navegador, como antes. O SQL da tabela:
+If the `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` variables are set (on Vercel, and in
+`.env.local` for local development), the GM can run the game from one device while the player screen
+runs on another:
+
+1. In the GM panel (for example on a phone), the **Telão** box shows a room code (e.g. `K7Q2-M9XP`) and
+   an **Enviar link do telão** button. It opens the phone's share sheet, or copies the link on a
+   computer.
+2. On the tablet, open the link, or go to `/#/telao` and type the code. The tablet remembers the room.
+3. Every change made by the GM reaches the player screen in real time. If the connection drops, the
+   player screen shows a notice, reconnects on its own and fetches the current state.
+   **Nova sala** (new room) generates a new code.
+
+Only the active encounter goes to the cloud (table `rooms`, one row per room). Sheets and encounters
+stay stored on the GM's device. Without the variables, the player screen only syncs with another
+tab/window of the same browser. SQL for the table:
 
 ```sql
 create table public.rooms (id text primary key, state jsonb not null, updated_at timestamptz not null default now());
@@ -54,123 +70,147 @@ create policy "atualizar salas" on public.rooms for update to anon using (true) 
 alter publication supabase_realtime add table public.rooms;
 ```
 
-Quem souber o código pode ver (e, tecnicamente, alterar) a sala. O plano gratuito do Supabase
-pausa projetos após 7 dias sem uso; se o telão não conectar, reative o projeto no painel.
+Anyone who knows the code can see (and, technically, change) the room. Supabase's free plan pauses
+projects after 7 days without use. If the player screen stops connecting, restore the project in the
+Supabase dashboard.
 
-No celular, o painel do mestre mantém a cena fixa no topo; ao tocar numa unidade, a tela rola até
-os controles dela.
+### Screen sizes
 
-### Telão no tablet (iPad)
+The GM panel adapts to the device:
 
-O telão (`#/telao`) foi pensado para um iPad (tela 4:3). Em telas mais altas que 16:9, a cena ocupa a
-largura toda e a janela de status vai para baixo dela, em vez de ficar sobre o chão. A cena encolhe
-o necessário para a janela caber, conforme o número de heróis. Para tirar a barra do Safari, abra o
-link da sala e use **Compartilhar → Adicionar à Tela de Início**: o atalho abre direto nessa sala, em
-tela cheia. O botão ⛶ no topo também tenta a tela cheia.
-
-## Personagens (classe + cabelo)
-
-As folhas em `sprite-bank/classes/` são montadas em camadas:
-
-- `... Classes (<Variante>) - <Classe>.png` → **corpo** da classe (ex.: `Classes (Male) - Knight.png`)
-- `... Heads (<Família>) - <Cor>.png` → **cabeças**: cada linha é um penteado, cada arquivo uma cor
-
-No editor de ficha, **Personagem (classe + cabelo)** permite escolher classe, conjunto de cabeças, cor e
-penteado, com prévia das poses. Novas classes, cores ou conjuntos
-(ex.: `Heads (Female) - Blue.png`) aparecem sozinhos, bastando seguir o padrão de nome.
-
-Como as folhas não têm grade fixa, o app as fatia automaticamente (faixas e colunas transparentes) e
-identifica as poses pela convenção das folhas de RO:
-
-| Pose | Origem |
+| Width | Layout |
 |---|---|
-| Batalha (em loop) | grupo de 5–8 quadros de pé quase iguais (balanço), na linha 6 |
-| Ataque | grupo de 4–9 quadros de frente com mais movimento (linha 4 preferida) |
-| Dano / KO | último grupo das linhas 0–2 que termina com o corpo deitado |
-| Magia | pose de batalha + aura |
+| ≥ 1440 px (desktop) | three columns: library, scene, inspector |
+| 901–1439 px (tablet in landscape, laptops) | scene with the library below it on the left, inspector on the right; each column scrolls on its own and the scene stays visible |
+| ≤ 900 px (tablet in portrait, phones) | one column; the scene stays pinned to the top while the panels scroll below it |
 
-Frente e costas são distinguidas pelas cores (comparadas com o "parado" de frente e de costas).
-Como as folhas não trazem pontos de encaixe, o **pescoço é rastreado quadro a quadro**: a região
-pescoço/gola da pose de batalha vira um molde, procurado em cada quadro perto da posição anterior —
-assim a cabeça acompanha o corpo mesmo quando braços ou armas sobem acima dele. O ponto de
-partida é o "toco" do pescoço, achado pela cor de pele (ombreiras e capuzes podem ficar mais altos);
-no KO, o ponto mais alto do corpo deitado (a cor de pele não serve ali: roupas rosadas passam no teste).
+The selected unit's controls always sit at the top of the inspector, and selecting a unit scrolls
+straight to them. On phones, dialogs take up the whole screen.
 
-Nas folhas de cabeça só o cabelo muda entre penteados — o rosto é idêntico. Cada penteado é alinhado
-ao penteado 1 comparando os pixels do rosto, então cabelos longos não deslocam mais a cabeça.
+### Player screen on a tablet (iPad)
 
-Se a detecção errar para alguma classe, corrija em `sprite-bank/classes/rig-overrides.json`:
-`ready`/`attack` escolhem o grupo (`row`, `group`; sem eles vale o automático) e `flip` espelha;
-`neckOffset` desloca a cabeça nas poses de pé, `attackNeckOffset` soma um ajuste só no ataque e
-`deadHeadOffset` define o centro da cabeça deitada no KO em relação ao pescoço (padrão 2, -4 — o
-mesmo para todas as cores e penteados). No KO o corpo fica deitado na diagonal, e o pescoço é o
-ponto mais alto do corpo.
-Hoje: o Monge usa o 1º grupo da linha 6 e o ataque automático, ambos espelhados; o Arruaceiro tem a
-cabeça 3 px à esquerda (mais 5 px no ataque).
+The player screen (`#/telao`) is designed for an iPad (4:3 display).
 
-No telão:
-**⚔ Atacar** e **✦ Magia** (controles do combatente) tocam a animação; perder PV toca "dano";
-PV 0 mostra o KO.
+- **Layout:** on screens taller than 16:9, the scene takes the full width and the status window moves
+  below it instead of covering the floor.
+- **Sizing:** the scene shrinks just enough for the status window to fit, based on the number of heroes.
+- **Fullscreen:** to hide Safari's toolbar, open the room link and use
+  **Share → Add to Home Screen**. The shortcut opens straight into that room, in fullscreen. The ⛶
+  button at the top also tries to go fullscreen.
 
-## Monstros
+## Characters (class + hair)
 
-Os inimigos usam as folhas fixas de `sprite-bank/monsters/` (`... Enemies - <Nome>.png`). No editor de
-ficha, com **Lado = Inimigo**, escolha o monstro na grade (com prévia das poses); uma ficha nova herda o
-nome em português dele.
+The sheets in `sprite-bank/classes/` are assembled in layers:
 
-As folhas de monstro misturam rótulos, setas, efeitos e várias direções, então os quadros de cada pose
-ficam listados em `sprite-bank/monsters/monsters.json` (só a direção de frente):
+- `... Classes (<Variant>) - <Class>.png` is the class **body** (e.g. `Classes (Male) - Knight.png`).
+- `... Heads (<Family>) - <Color>.png` holds the **heads**: each row is a hairstyle, each file a hair color.
 
-| Campo | Significado |
+In the sheet editor, heroes are built by picking a class, head set, hair color and hairstyle, with a
+preview of every pose. New classes, colors or sets (e.g. `Heads (Female) - Blue.png`) show up
+automatically, as long as they follow the naming pattern.
+
+The sheets have no fixed grid, so the app slices them automatically (transparent bands and columns)
+and finds the poses using the conventions of RO sprite sheets:
+
+| Pose | Source |
 |---|---|
-| `label` | nome exibido |
-| `idle` | quadros da pose parada, em loop (`idleFps`) |
-| `attack` | quadros do ataque, tocados uma vez (`attackFps`) |
-| `hurt` / `dead` | quadro de dano / de KO |
-| `x`, `y`, `w`, `h` | retângulo do quadro na folha |
-| `ax`, `ay` | ponto de apoio (pés/base) na folha — todos os quadros são desenhados com ele no mesmo lugar |
+| Battle stance (looped) | group of 5–8 near-identical standing frames (swaying), on row 6 |
+| Attack | front-facing group of 4–9 frames with the most movement (row 4 preferred) |
+| Hurt / KO | last group of rows 0–2 that ends with the body lying down |
+| Spell | battle stance + aura |
 
-Se um quadro "pular", ajuste o `ax`/`ay` dele. Para um monstro novo, coloque a folha na pasta e
-adicione a entrada com o mesmo nome do arquivo. No KO o inimigo mostra o quadro de morte e depois se
-dissolve no telão.
+Front- and back-facing frames are told apart by color, compared with the front and back idle frames.
 
-Os sprites do Ragnarok Online não vêm no repositório: os arquivos dessa pasta são seus e vão junto
-no build/deploy.
+The sheets have no attachment points, so the **neck is tracked frame by frame**:
 
-## Cenários
+- The neck/collar area of the battle stance becomes a template, searched for in each frame near its
+  previous position. This keeps the head on the body even when arms or weapons rise above it.
+- The starting point is the neck stub, found by skin color, since shoulder pads and hoods can sit higher.
+- On the KO frame, the neck is the topmost point of the lying body. Skin color does not work there,
+  because pinkish clothes pass the test.
 
-Os cenários ficam em `sprite-bank/backgrounds/` (PNG, JPG ou WebP, em 16:9) e aparecem sozinhos no
-menu da cena. Em `sprite-bank/backgrounds/backgrounds.json`, cada arquivo pode ter `label` (nome
-exibido) e `floorTop`/`floorBottom`: a faixa do chão onde ficam os pés das unidades, em fração da
-altura da imagem. Efeitos opcionais dão vida ao cenário: `lights` (luzes que tremulam, `flicker`, ou
-fogos-fátuos que pulsam e flutuam, `wisp`, com posição, tamanho e cor) e `mists` (faixas de névoa que
-derivam devagar). Tudo em CSS, atrás das unidades, e desligado com "reduzir movimento" do sistema.
+Between hairstyles in the head sheets only the hair changes; the face is identical. Each hairstyle is
+aligned to the first one by comparing face pixels, so long hair does not shift the head.
 
-A cena é sempre 16:9 e se ajusta à janela (com faixas pretas se sobrar espaço). Sprites, nomes e
-janelas escalam com a altura da cena — 1 pixel de sprite = 1/450 da altura —, então a proporção é a
-mesma no painel do mestre e no telão. Inimigos ficam à esquerda e heróis à direita, distribuídos do
-fundo para a frente em zigue-zague (até 3 pistas), um pouco menores ao fundo.
+Per-class fixes live in `sprite-bank/classes/rig-overrides.json`. Values are in sheet pixels, and a
+negative `x` moves the head left (forward):
 
-## Arquitetura
+| Field | Effect |
+|---|---|
+| `ready` / `attack` | pick the frame group (`row`, `group`; without them the automatic choice is used); `flip` mirrors it |
+| `neckOffset` | moves the head in the standing poses |
+| `attackNeckOffset` | extra offset for the attack only |
+| `attackFrameOffsets` | extra offset per attack frame, in animation order |
+| `hurtNeckOffset` | extra offset for the hurt pose |
+| `deadHeadOffset` | center of the lying head on the KO frame, relative to the neck (default 2, -4), shared by every color and hairstyle |
+
+## Monsters
+
+Enemies use the fixed sheets in `sprite-bank/monsters/` (`... Enemies - <Name>.png`). In the sheet
+editor, set **Lado** (side) to **Inimigo** (enemy) and pick the monster from the grid, which previews its
+poses. A new sheet takes the monster's Portuguese name.
+
+Monster sheets mix labels, arrows, effects and several facing directions, so the frames of each pose
+are listed in `sprite-bank/monsters/monsters.json`. Only the front-facing direction is used.
+
+| Field | Meaning |
+|---|---|
+| `label` | displayed name |
+| `idle` | idle frames, looped (`idleFps`) |
+| `attack` | attack frames, played once (`attackFps`) |
+| `hurt` / `dead` | hurt frame / KO frame |
+| `x`, `y`, `w`, `h` | frame rectangle on the sheet |
+| `ax`, `ay` | anchor point (feet/base) on the sheet; every frame is drawn with it in the same spot |
+
+If a frame "jumps", adjust its `ax`/`ay`. To add a monster, drop its sheet into the folder and add an
+entry with the same name as the file.
+
+On KO, the enemy shows its death frame and then fades out on the player screen. With
+**PV/PM inimigo visível** turned on, each monster shows its HP and MP (numbers and bars) under its name.
+
+The Ragnarok Online sprites are not part of the repository. The files in these folders are yours, and
+they ship with the build/deploy.
+
+## Backgrounds
+
+Backgrounds live in `sprite-bank/backgrounds/` (PNG, JPG or WebP, 16:9) and appear in the scene menu
+automatically. In `sprite-bank/backgrounds/backgrounds.json`, each file can have:
+
+| Field | Meaning |
+|---|---|
+| `label` | displayed name |
+| `floorTop` / `floorBottom` | the floor band where units stand, as a fraction of the image height |
+| `lights` | animated lights: `flicker` (lanterns, flames) or `wisp` (will-o'-wisps that pulse and float), with position, size and color |
+| `mists` | bands of mist that drift slowly |
+
+The effects are pure CSS, drawn behind the units, and turned off when the system's "reduce motion"
+setting is on.
+
+The scene is always 16:9 and fits the window, with black bars if space is left over. Sprites, names
+and windows scale with the scene height (1 sprite pixel = 1/450 of the height), so proportions match
+on the GM panel and on the player screen. Enemies stand on the left and heroes on the right, spread
+from back to front in a zigzag of up to 3 lanes, slightly smaller toward the back.
+
+## Architecture
 
 ```
 src/
-  domain/      tipos e regras puras de Fabula Ultima
-  store/       reducer puro + store mínimo (useSyncExternalStore), persistência e sync entre abas
-  sync/        sala na nuvem (Supabase): código, envio pelo mestre, escuta em tempo real pelo telão
-  lib/         localStorage, ids, relógio de animação
-  hooks/       resolução de imagens, poses, popups de dano
+  domain/      Fabula Ultima types and pure rules
+  store/       pure reducer + minimal store (useSyncExternalStore), persistence and cross-tab sync
+  sync/        cloud room (Supabase): room code, GM publishing, real-time listening on the player screen
+  lib/         localStorage, ids, shared animation clock
+  hooks/       poses, damage popups
   components/
-    battle/    palco, unidades, painel estilo FF
-    gm/        biblioteca, encontros, controles do mestre, editores de personagem e monstro
+    battle/    stage, units, FF-style status window
+    gm/        library, encounters, GM controls, character/monster/scene editors
     ui/        Button, Modal (<dialog>), Meter
-  avatar/      personagens em camadas: catálogo por nome de arquivo, fatiamento, poses, canvas
-  scene/       cenários (pasta + backgrounds.json) e formação das unidades no chão
-  monster/     monstros: catálogo (folhas + monsters.json), canvas com ponto de apoio fixo
-  views/       GMView (mestre) e PlayerScreen (telão)
+  avatar/      layered characters: catalog from file names, slicing, poses, canvas
+  scene/       backgrounds (folder + backgrounds.json), ambient effects, unit formation on the floor
+  monster/     monsters: catalog (sheets + monsters.json), canvas with a fixed anchor point
+  views/       GMView (game master) and PlayerScreen (player screen)
 ```
 
-- Estado único em um reducer puro, testado com Vitest.
-- Componentes assinam só a fatia do estado que usam; unidades são `memo`.
-- Animações em canvas com um único relógio compartilhado — nenhum re-render do React por quadro.
-- Persistência em `localStorage` com debounce.
+- A single state tree in a pure reducer, tested with Vitest.
+- Components subscribe only to the slice of state they use; units are `memo`.
+- Animations run on canvas with one shared clock, so React does not re-render per frame.
+- Persistence in `localStorage`, debounced.
