@@ -5,6 +5,9 @@ import { BattleUnit } from './BattleUnit';
 import { BattlePanel } from './BattlePanel';
 import styles from './BattleStage.module.css';
 
+/** Inimigos por coluna; acima disso a fila continua numa segunda coluna, mais ao fundo. */
+const ENEMIES_PER_COLUMN = 4;
+
 interface BattleStageProps {
   encounter: Encounter;
   gmView?: boolean;
@@ -34,15 +37,16 @@ export const BattleStage = memo(function BattleStage({ encounter, gmView = false
 
       <div className={styles.field}>
         <div className={styles.enemies} style={{ '--count': enemies.length } as CSSProperties}>
-          {enemies.map((c) => (
-            <BattleUnit
-              key={c.id}
-              combatant={c}
-              showHp={gmView || encounter.showEnemyHp}
-              gmView={gmView}
-              selected={selectedId === c.id}
-              onSelect={onSelect}
-            />
+          {enemies.map((c, index) => (
+            <div key={c.id} className={styles.enemySlot} style={{ '--i': index % ENEMIES_PER_COLUMN } as CSSProperties}>
+              <BattleUnit
+                combatant={c}
+                showHp={gmView || encounter.showEnemyHp}
+                gmView={gmView}
+                selected={selectedId === c.id}
+                onSelect={onSelect}
+              />
+            </div>
           ))}
         </div>
         <div className={styles.heroes}>

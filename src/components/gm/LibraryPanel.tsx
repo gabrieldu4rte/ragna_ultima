@@ -45,7 +45,6 @@ export const LibraryPanel = memo(function LibraryPanel({ encounterId }: { encoun
                     {t.name}
                     <small>
                       Nv {t.level} · PV {t.maxHp}
-                      {t.sprite ? ' · 🎞' : ''}
                     </small>
                   </span>
                   <Button size="sm" variant="primary" disabled={!encounterId} onClick={() => addToEncounter(t.id)} title="Adicionar ao encontro">

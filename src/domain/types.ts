@@ -8,25 +8,6 @@ export type Rank = 'soldier' | 'elite' | 'champion';
 export type StatusId = 'dazed' | 'enraged' | 'poisoned' | 'shaken' | 'slow' | 'weak';
 
 /**
- * Configuração de uma animação em sprite sheet.
- * Os quadros são lidos da esquerda para a direita, a partir de (offsetX, offsetY).
- */
-export interface SpriteConfig {
-  /** URL, caminho em /public (ex.: /sprites/poring.png) ou referência `idb:<id>` a uma imagem enviada. */
-  src: string;
-  frameWidth: number;
-  frameHeight: number;
-  frameCount: number;
-  fps: number;
-  offsetX: number;
-  offsetY: number;
-  /** Escala de exibição (pixel art fica nítida em inteiros). */
-  scale: number;
-  /** Espelha horizontalmente para encarar o lado oposto. */
-  flip: boolean;
-}
-
-/**
  * Personagem montado a partir das folhas de RO: corpo da classe + cabeça/penteado + cor do cabelo.
  * Os ids referenciam o catálogo gerado a partir de /sprite-bank/classes.
  */
@@ -39,8 +20,6 @@ export interface AvatarConfig {
   hairColor: string;
   /** Linha da folha de cabeças (cada linha é um penteado). */
   hairStyle: number;
-  headOffsetX: number;
-  headOffsetY: number;
   scale: number;
 }
 
@@ -64,10 +43,11 @@ export interface CombatantTemplate {
   /** Pontos de Inventário — apenas personagens de jogador. */
   maxIp: number;
   rank: Rank;
-  /** Tem prioridade sobre `sprite` quando definido. */
+  /** Heróis: personagem montado (classe + cabelo). */
   avatar: AvatarConfig | null;
-  sprite: SpriteConfig | null;
-  /** Cor do marcador usado quando não há sprite. */
+  /** Inimigos: monstro de /sprite-bank/monsters (nome no arquivo, ex.: "Spore"). */
+  monsterId: string | null;
+  /** Cor do marcador usado quando não há personagem nem monstro. */
   color: string;
 }
 
@@ -80,7 +60,7 @@ export interface Combatant {
   level: number;
   rank: Rank;
   avatar: AvatarConfig | null;
-  sprite: SpriteConfig | null;
+  monsterId: string | null;
   color: string;
   hp: number;
   maxHp: number;

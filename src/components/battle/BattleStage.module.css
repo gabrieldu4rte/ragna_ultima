@@ -51,15 +51,25 @@
 
 .enemies {
   display: grid;
-  grid-template-columns: repeat(min(var(--count), 3), auto);
+  /* Até 4 por coluna; a próxima coluna fica à esquerda (mais ao fundo). */
+  grid-template-rows: repeat(min(var(--count), 4), auto);
+  grid-auto-flow: column;
+  direction: rtl;
   justify-content: center;
   align-content: center;
-  gap: 8px 24px;
+  justify-items: start; /* em rtl, start = direita */
+  column-gap: 24px;
+  padding-right: 10%;
 }
 
-/* Formação escalonada: colunas alternadas deslocadas verticalmente. */
-.enemies > :nth-child(3n + 2) {
-  translate: 0 28px;
+/* Espelho da fila dos heróis: cada inimigo um pouco mais à esquerda, em diagonal. */
+.enemySlot {
+  direction: ltr;
+  margin-right: calc(var(--i) * 28px);
+}
+
+.enemySlot:not(:nth-child(4n + 1)) {
+  margin-top: -24px;
 }
 
 .heroes {

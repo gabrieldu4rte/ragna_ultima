@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Combatant } from '../domain/types';
-import { attackDurationMs, CAST_MS, HURT_MS, type Pose } from '../avatar/poses';
+import { attackDurationMs, CAST_MS, HURT_MS, POSE_HOLD_MS, type Pose } from '../avatar/poses';
 
 /** Quadros do ataque usados para estimar a duração quando a folha ainda não foi lida. */
 const TYPICAL_ATTACK_FRAMES = 4;
@@ -9,7 +9,7 @@ const TYPICAL_ATTACK_FRAMES = 4;
  * Deriva a pose atual: KO quando PV = 0; poses temporárias quando o mestre dispara uma ação
  * (cue) ou quando a unidade perde PV. Mudanças anteriores à montagem não reanimam.
  */
-export function usePose(combatant: Pick<Combatant, 'hp' | 'cue'>): Pose {
+export function usePose(combatant: Pick<Combatant, 'hp' | 'cue'>, attackMs?: number): Pose {
   const [transient, setTransient] = useState<Pose | null>(null);
   const lastCueId = useRef(combatant.cue?.id);
   const lastHp = useRef(combatant.hp);
@@ -25,7 +25,7 @@ export function usePose(combatant: Pick<Combatant, 'hp' | 'cue'>): Pose {
   useEffect(() => {
     if (!cue || cue.id === lastCueId.current) return;
     lastCueId.current = cue.id;
-    if (cue.kind === 'attack') play('attack', attackDurationMs(TYPICAL_ATTACK_FRAMES));
+    if (cue.kind === 'attack') play('attack', attackMs !== undefined ? attackMs + POSE_HOLD_MS : attackDurationMs(TYPICAL_ATTACK_FRAMES));
     else play('cast', CAST_MS);
   }, [cue]);
 

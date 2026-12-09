@@ -6,10 +6,10 @@ import { isInCrisis } from '../domain/rules';
 
 const ENC = 'enc-prontera';
 
-const withPorings = (): AppState => {
+const withSpores = (): AppState => {
   let s = createInitialState();
-  s = reducer(s, { type: 'combatant/addFromTemplate', encounterId: ENC, templateId: 'tpl-poring', id: 'p1' });
-  s = reducer(s, { type: 'combatant/addFromTemplate', encounterId: ENC, templateId: 'tpl-poring', id: 'p2' });
+  s = reducer(s, { type: 'combatant/addFromTemplate', encounterId: ENC, templateId: 'tpl-spore', id: 'p1' });
+  s = reducer(s, { type: 'combatant/addFromTemplate', encounterId: ENC, templateId: 'tpl-spore', id: 'p2' });
   s = reducer(s, { type: 'combatant/addFromTemplate', encounterId: ENC, templateId: 'tpl-knight', id: 'h1' });
   return s;
 };
@@ -18,11 +18,11 @@ const combatants = (s: AppState) => s.encounters.find((e) => e.id === ENC)!.comb
 
 describe('reducer', () => {
   it('adiciona inimigos repetidos com sufixo de letra', () => {
-    expect(combatants(withPorings()).map((c) => c.name)).toEqual(['Poring A', 'Poring B', 'Cavaleiro']);
+    expect(combatants(withSpores()).map((c) => c.name)).toEqual(['Esporo A', 'Esporo B', 'Cavaleiro']);
   });
 
   it('limita PV entre 0 e o máximo', () => {
-    let s = withPorings();
+    let s = withSpores();
     s = reducer(s, { type: 'combatant/adjust', encounterId: ENC, combatantId: 'p1', resource: 'hp', delta: -999 });
     expect(combatants(s)[0]!.hp).toBe(0);
     s = reducer(s, { type: 'combatant/adjust', encounterId: ENC, combatantId: 'p1', resource: 'hp', delta: 999 });
@@ -30,7 +30,7 @@ describe('reducer', () => {
   });
 
   it('próxima rodada reseta quem já agiu', () => {
-    let s = withPorings();
+    let s = withSpores();
     s = reducer(s, { type: 'combatant/toggleActed', encounterId: ENC, combatantId: 'h1' });
     expect(combatants(s)[2]!.hasActed).toBe(true);
     s = reducer(s, { type: 'encounter/nextRound', encounterId: ENC });
@@ -39,7 +39,7 @@ describe('reducer', () => {
   });
 
   it('move combatentes apenas entre o mesmo lado', () => {
-    let s = withPorings();
+    let s = withSpores();
     s = reducer(s, { type: 'combatant/move', encounterId: ENC, combatantId: 'p2', direction: 1 });
     expect(combatants(s).map((c) => c.id)).toEqual(['p1', 'p2', 'h1']);
     s = reducer(s, { type: 'combatant/move', encounterId: ENC, combatantId: 'p2', direction: -1 });
@@ -47,15 +47,15 @@ describe('reducer', () => {
   });
 
   it('editar a ficha propaga para instâncias preservando o dano', () => {
-    let s = withPorings();
+    let s = withSpores();
     s = reducer(s, { type: 'combatant/adjust', encounterId: ENC, combatantId: 'p1', resource: 'hp', delta: -10 });
-    const tpl = s.library.find((t) => t.id === 'tpl-poring')!;
+    const tpl = s.library.find((t) => t.id === 'tpl-spore')!;
     s = reducer(s, { type: 'template/upsert', template: { ...tpl, maxHp: 15, color: '#000' } });
     expect(combatants(s)[0]).toMatchObject({ hp: 15, maxHp: 15, color: '#000' });
   });
 
   it('mantém a referência quando nada muda', () => {
-    const s = withPorings();
+    const s = withSpores();
     expect(reducer(s, { type: 'combatant/addFromTemplate', encounterId: ENC, templateId: 'nope', id: 'x' })).toBe(s);
   });
 });

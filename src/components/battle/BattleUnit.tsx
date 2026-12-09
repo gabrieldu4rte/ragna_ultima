@@ -4,7 +4,8 @@ import { isDefeated, isInCrisis } from '../../domain/rules';
 import { useValueDeltas } from '../../hooks/useValueDeltas';
 import { usePose } from '../../hooks/usePose';
 import { AvatarCanvas } from '../../avatar/AvatarCanvas';
-import { Sprite } from './Sprite';
+import { MonsterCanvas } from '../../monster/MonsterCanvas';
+import { findMonster, monsterAttackMs } from '../../monster/catalog';
 import { PlaceholderSprite } from './PlaceholderSprite';
 import { StatusBadges } from './StatusBadges';
 import { Meter } from '../ui/Meter';
@@ -21,7 +22,8 @@ interface BattleUnitProps {
 
 export const BattleUnit = memo(function BattleUnit({ combatant, showHp, gmView = false, selected = false, onSelect }: BattleUnitProps) {
   const deltas = useValueDeltas(combatant.hp);
-  const pose = usePose(combatant);
+  const monster = combatant.avatar ? undefined : findMonster(combatant.monsterId);
+  const pose = usePose(combatant, monster ? monsterAttackMs(monster) : undefined);
   const defeated = isDefeated(combatant);
   const crisis = isInCrisis(combatant);
   // Sprites de RO olham para a esquerda; inimigos (lado esquerdo) são espelhados para encarar os heróis.
@@ -40,8 +42,8 @@ export const BattleUnit = memo(function BattleUnit({ combatant, showHp, gmView =
       <div className={styles.figure}>
         {avatar ? (
           <AvatarCanvas avatar={avatar} pose={pose} mirror={mirror} />
-        ) : combatant.sprite ? (
-          <Sprite sprite={combatant.sprite} mirror={mirror} paused={defeated} />
+        ) : monster ? (
+          <MonsterCanvas monsterId={monster.id} pose={pose} mirror={mirror} />
         ) : (
           <PlaceholderSprite name={combatant.name} color={combatant.color} side={combatant.side} />
         )}
@@ -57,8 +59,8 @@ export const BattleUnit = memo(function BattleUnit({ combatant, showHp, gmView =
   const stateProps = {
     'data-side': combatant.side,
     'data-pose': pose,
-    // Avatares têm quadro próprio de KO; os demais usam a queda via CSS.
-    'data-posed': avatar ? true : undefined,
+    // Personagens e monstros têm quadro próprio de KO; o marcador genérico usa a queda via CSS.
+    'data-posed': avatar || monster ? true : undefined,
     'data-defeated': defeated || undefined,
     'data-crisis': crisis || undefined,
     'data-acted': combatant.hasActed || undefined,

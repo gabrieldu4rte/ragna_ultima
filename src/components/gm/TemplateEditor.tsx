@@ -1,13 +1,13 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import type { CombatantTemplate, Rank, Side } from '../../domain/types';
 import { RANK_LABEL } from '../../domain/rules';
 import { createId } from '../../lib/id';
 import { dispatch } from '../../store/appStore';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
-import { SpriteEditor } from './SpriteEditor';
+import { MonsterEditor } from './MonsterEditor';
 import { AvatarEditor } from './AvatarEditor';
-import { createDefaultAvatar, hasAvatarParts } from '../../avatar/catalog';
+import { createDefaultAvatar } from '../../avatar/catalog';
 import styles from './TemplateEditor.module.css';
 
 export const createBlankTemplate = (side: Side): CombatantTemplate => ({
@@ -20,7 +20,7 @@ export const createBlankTemplate = (side: Side): CombatantTemplate => ({
   maxIp: side === 'hero' ? 6 : 0,
   rank: 'soldier',
   avatar: side === 'hero' ? createDefaultAvatar() : null,
-  sprite: null,
+  monsterId: null,
   color: side === 'hero' ? '#3a8fd1' : '#d9452b',
 });
 
@@ -31,8 +31,10 @@ interface TemplateEditorProps {
 
 export function TemplateEditor({ initial, onClose }: TemplateEditorProps) {
   const [draft, setDraft] = useState(initial);
-  const avatarAvailable = hasAvatarParts();
-  const appearance = draft.avatar ? 'avatar' : 'sprite';
+  // Heróis são montados por classe + cabelo; inimigos usam um monstro de /sprite-bank/monsters.
+  const fallbackAvatar = useMemo(() => createDefaultAvatar(), []);
+  const avatar = draft.side === 'hero' ? (draft.avatar ?? fallbackAvatar) : null;
+  const monsterId = draft.side === 'enemy' ? (draft.monsterId ?? null) : null;
   const set = <K extends keyof CombatantTemplate>(key: K, value: CombatantTemplate[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
   const setNumber = (key: 'level' | 'maxHp' | 'maxMp' | 'maxIp', raw: string) =>
@@ -40,7 +42,7 @@ export function TemplateEditor({ initial, onClose }: TemplateEditorProps) {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    dispatch({ type: 'template/upsert', template: { ...draft, name: draft.name.trim() || initial.name } });
+    dispatch({ type: 'template/upsert', template: { ...draft, avatar, monsterId, name: draft.name.trim() || initial.name } });
     onClose();
   };
 
@@ -94,30 +96,17 @@ export function TemplateEditor({ initial, onClose }: TemplateEditorProps) {
           </label>
         </div>
 
-        {avatarAvailable && (
-          <div className={styles.modes} role="radiogroup" aria-label="Aparência">
-            <Button size="sm" active={appearance === 'avatar'} onClick={() => !draft.avatar && set('avatar', createDefaultAvatar())}>
-              Personagem (classe + cabelo)
-            </Button>
-            <Button size="sm" active={appearance === 'sprite'} onClick={() => set('avatar', null)}>
-              Sprite / imagem
-            </Button>
-          </div>
-        )}
-
-        {draft.avatar ? (
-          <AvatarEditor value={draft.avatar} onChange={(avatar) => set('avatar', avatar)} />
-        ) : (
-          <SpriteEditor
-            value={draft.sprite}
-            onChange={(sprite) => set('sprite', sprite)}
-            bankCategory={draft.side === 'hero' ? 'class' : 'monster'}
-            onPickFromBank={(entry) =>
-              // Ficha ainda com nome padrão herda o nome do sprite escolhido.
-              setDraft((d) => (d.name === createBlankTemplate(d.side).name ? { ...d, name: entry.name } : d))
+        {avatar ? (
+          <AvatarEditor value={avatar} onChange={(next) => set('avatar', next)} />
+        ) : draft.side === 'enemy' ? (
+          <MonsterEditor
+            value={monsterId}
+            onChange={(id, label) =>
+              // Ficha ainda com nome padrão herda o nome do monstro escolhido.
+              setDraft((d) => ({ ...d, monsterId: id, name: d.name === createBlankTemplate(d.side).name ? label : d.name }))
             }
           />
-        )}
+        ) : null}
 
         <footer className={styles.actions}>
           <Button variant="ghost" onClick={onClose}>

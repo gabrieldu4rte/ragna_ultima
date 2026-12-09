@@ -33,7 +33,6 @@ export const AvatarCanvas = memo(function AvatarCanvas({ avatar, pose = 'idle', 
   const alignment = useHeadAlignment(avatar.headFamily);
   const headFrames = useMemo(() => (head ? resolveHeadFrames(head.rows, avatar.hairStyle) : null), [head, avatar.hairStyle]);
   const rig = body?.rig ?? null;
-  const { headOffsetX, headOffsetY } = avatar;
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
@@ -61,8 +60,8 @@ export const AvatarCanvas = memo(function AvatarCanvas({ avatar, pose = 'idle', 
       const neck = rig.neck.get(frame) ?? frame.top;
       const localX = mirrored ? frame.w - (neck.x - frame.x) : neck.x - frame.x;
       const offset = pose === 'dead' ? rig.deadHeadOffset : rig.offsets.get(frame);
-      const nx = bx + localX + headOffsetX + (offset?.x ?? 0);
-      const ny = by + (neck.y - frame.y) + headOffsetY + (offset?.y ?? 0);
+      const nx = bx + localX + (offset?.x ?? 0);
+      const ny = by + (neck.y - frame.y) + (offset?.y ?? 0);
       if (pose === 'dead') {
         // Corpo deitado com a cabeça para a direita: o centro da cabeça deitada fica num ponto fixo
         // em relação ao toco do pescoço — igual para todas as cores e penteados.
@@ -93,7 +92,7 @@ export const AvatarCanvas = memo(function AvatarCanvas({ avatar, pose = 'idle', 
       const index = sequence.loop ? step % sequence.frames.length : Math.min(step, sequence.frames.length - 1);
       if (index !== current) draw(sequence.frames[(current = index)]!);
     });
-  }, [body, rig, head, headFrames, pose, still, headOffsetX, headOffsetY, avatar.hairStyle, alignment]);
+  }, [body, rig, head, headFrames, pose, still, avatar.hairStyle, alignment]);
 
   const style = { '--avatar-scale': scale ?? avatar.scale, '--avatar-w': WIDTH, '--avatar-h': HEIGHT } as CSSProperties;
 

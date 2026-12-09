@@ -26,7 +26,7 @@ Deploy na Vercel: importe o repositório — `vercel.json` já define Vite/`dist
    (Discord/OBS/projetor). Ela sincroniza automaticamente com o painel do mestre.
 
 Regras de Fabula Ultima embutidas: **Crise** com PV ≤ metade, KO em 0 PV, PI apenas para heróis,
-e inimigos repetidos recebem sufixo (Poring A, Poring B…).
+e inimigos repetidos recebem sufixo (Esporo A, Esporo B…).
 
 ## Personagens (classe + cabelo)
 
@@ -36,7 +36,7 @@ As folhas em `sprite-bank/classes/` são montadas em camadas:
 - `... Heads (<Família>) - <Cor>.png` → **cabeças**: cada linha é um penteado, cada arquivo uma cor
 
 No editor de ficha, **Personagem (classe + cabelo)** permite escolher classe, conjunto de cabeças, cor e
-penteado, com prévia das poses e ajuste fino da posição da cabeça. Novas classes, cores ou conjuntos
+penteado, com prévia das poses. Novas classes, cores ou conjuntos
 (ex.: `Heads (Female) - Blue.png`) aparecem sozinhos, bastando seguir o padrão de nome.
 
 Como as folhas não têm grade fixa, o app as fatia automaticamente (faixas e colunas transparentes) e
@@ -66,45 +66,36 @@ Se a detecção errar para alguma classe, corrija em `sprite-bank/classes/rig-ov
 mesmo para todas as cores e penteados). No KO o corpo fica deitado na diagonal, e o pescoço é o
 ponto mais alto do corpo.
 Hoje: o Monge usa o 1º grupo da linha 6 e o ataque automático, ambos espelhados; o Arruaceiro tem a
-cabeça 3 px à esquerda (mais 5 px no ataque). "Cabeça X/Y" no editor ajusta o resultado por personagem.
+cabeça 3 px à esquerda (mais 5 px no ataque).
 
 No telão:
 **⚔ Atacar** e **✦ Magia** (controles do combatente) tocam a animação; perder PV toca "dano";
 PV 0 mostra o KO.
 
-## Banco de sprites
+## Monstros
 
-Botão **Banco de sprites** (topo) lista todos os sprites por **Classes** e **Monstros**, com busca e
-miniaturas animadas. `+ Ficha` cria uma ficha pronta (classe → herói, monstro → inimigo). No editor de
-ficha, **Escolher do banco** troca o sprite de uma ficha existente.
+Os inimigos usam as folhas fixas de `sprite-bank/monsters/` (`... Enemies - <Nome>.png`). No editor de
+ficha, com **Lado = Inimigo**, escolha o monstro na grade (com prévia das poses); uma ficha nova herda o
+nome em português dele.
 
-O banco tem duas origens:
-
-- **Pasta do projeto** — coloque imagens em `sprite-bank/classes/` e `sprite-bank/monsters/`.
-  Entram automaticamente (o nome do arquivo vira o nome). Um `.json` de mesmo nome fixa a animação;
-  veja `sprite-bank/README.md`. Vão junto no build/deploy.
-- **Importação no navegador** — arraste vários arquivos na janela do banco. Ficam só neste
-  navegador (IndexedDB).
-
-Os sprites do Ragnarok Online não vêm no repositório: baixe-os você mesmo (ex.: Spriters Resource) e
-adicione por uma das formas acima. GIFs animados funcionam direto; folhas PNG precisam ser uma faixa
-horizontal de quadros do mesmo tamanho.
-
-A animação lê uma **faixa horizontal de quadros**:
+As folhas de monstro misturam rótulos, setas, efeitos e várias direções, então os quadros de cada pose
+ficam listados em `sprite-bank/monsters/monsters.json` (só a direção de frente):
 
 | Campo | Significado |
 |---|---|
-| Largura/Altura do quadro | tamanho de cada quadro em px |
-| Nº de quadros | quantos quadros seguidos, da esquerda para a direita |
-| Início X/Y | onde começa o primeiro quadro na folha |
-| Quadros/seg | velocidade |
-| Escala | ampliação (pixel art fica nítida) |
-| Espelhar | inverte o lado para onde olha |
+| `label` | nome exibido |
+| `idle` | quadros da pose parada, em loop (`idleFps`) |
+| `attack` | quadros do ataque, tocados uma vez (`attackFps`) |
+| `hurt` / `dead` | quadro de dano / de KO |
+| `x`, `y`, `w`, `h` | retângulo do quadro na folha |
+| `ax`, `ay` | ponto de apoio (pés/base) na folha — todos os quadros são desenhados com ele no mesmo lugar |
 
-A pré-visualização mostra a folha inteira com a faixa usada destacada em amarelo. Folhas do
-Spriters Resource costumam ter quadros de tamanhos irregulares; se a animação "tremer", recorte a
-pose de espera (idle) numa faixa com quadros de tamanho igual (Aseprite, Piskel, GIMP).
-`sprite-bank/monsters/slime-de-exemplo.svg` (+ `.json`) é um exemplo original de entrada do banco.
+Se um quadro "pular", ajuste o `ax`/`ay` dele. Para um monstro novo, coloque a folha na pasta e
+adicione a entrada com o mesmo nome do arquivo. No KO o inimigo mostra o quadro de morte e depois se
+dissolve no telão.
+
+Os sprites do Ragnarok Online não vêm no repositório: os arquivos dessa pasta são seus e vão junto
+no build/deploy.
 
 ## Arquitetura
 
@@ -112,19 +103,18 @@ pose de espera (idle) numa faixa com quadros de tamanho igual (Aseprite, Piskel,
 src/
   domain/      tipos e regras puras de Fabula Ultima
   store/       reducer puro + store mínimo (useSyncExternalStore), persistência e sync entre abas
-  lib/         localStorage, IndexedDB de imagens, ids
-  hooks/       resolução de imagens, popups de dano
+  lib/         localStorage, IndexedDB de imagens (cenários), ids
+  hooks/       resolução de imagens, poses, popups de dano
   components/
-    battle/    palco, unidades, sprite animado por CSS (steps()), painel estilo FF
-    bank/      navegador, seletor e importação do banco
-    gm/        biblioteca, encontros, controles do mestre, editor de sprite
+    battle/    palco, unidades, painel estilo FF
+    gm/        biblioteca, encontros, controles do mestre, editores de personagem e monstro
     ui/        Button, Modal (<dialog>), Meter
   avatar/      personagens em camadas: catálogo por nome de arquivo, fatiamento, poses, canvas
-  spriteBank/  banco de sprites: descoberta da pasta (import.meta.glob), banco local, estimativa de quadros
+  monster/     monstros: catálogo (folhas + monsters.json), canvas com ponto de apoio fixo
   views/       GMView (mestre) e PlayerScreen (telão)
 ```
 
 - Estado único em um reducer puro, testado com Vitest.
 - Componentes assinam só a fatia do estado que usam; unidades são `memo`.
-- Animação de sprites 100% CSS — nenhum re-render por quadro.
+- Animações em canvas com um único relógio compartilhado — nenhum re-render do React por quadro.
 - Persistência em `localStorage` com debounce; imagens no IndexedDB (sem limite de ~5 MB).

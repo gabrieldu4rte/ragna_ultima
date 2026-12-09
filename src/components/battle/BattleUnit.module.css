@@ -94,9 +94,10 @@ button.unit:hover,
 }
 
 .unit[data-side='enemy'][data-defeated] {
-  /* Inimigos derrotados se dissolvem, como nos JRPGs. */
+  /* Inimigos derrotados mostram o quadro de KO e depois se dissolvem, como nos JRPGs. */
   opacity: 0;
   pointer-events: none;
+  transition: opacity 0.8s ease-in 1.2s;
 }
 
 button.unit[data-side='enemy'][data-defeated] {

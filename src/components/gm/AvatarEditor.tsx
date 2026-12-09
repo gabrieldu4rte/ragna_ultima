@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react';
 import type { AvatarConfig } from '../../domain/types';
 import { bodies, findHeadUrl, headFamilies } from '../../avatar/catalog';
 import { AvatarCanvas } from '../../avatar/AvatarCanvas';
 import { HeadThumb } from '../../avatar/HeadThumb';
 import { useHeadSheet } from '../../avatar/sheet';
-import { attackDurationMs, CAST_MS, HURT_MS, type Pose } from '../../avatar/poses';
-import { Button } from '../ui/Button';
+import { PosePreview } from './PosePreview';
 import styles from './AvatarEditor.module.css';
 
 interface AvatarEditorProps {
@@ -13,28 +11,12 @@ interface AvatarEditorProps {
   onChange: (avatar: AvatarConfig) => void;
 }
 
-const PREVIEW_POSES: ReadonlyArray<{ pose: Pose; label: string; ms?: number }> = [
-  { pose: 'idle', label: 'Parado' },
-  { pose: 'attack', label: 'Ataque', ms: attackDurationMs(4) },
-  { pose: 'cast', label: 'Magia', ms: CAST_MS },
-  { pose: 'hurt', label: 'Dano', ms: HURT_MS },
-  { pose: 'dead', label: 'KO' },
-];
-
 /** Monta o personagem: classe (corpo) + família de cabeças + cor + penteado, com prévia animada. */
 export function AvatarEditor({ value, onChange }: AvatarEditorProps) {
   const update = (patch: Partial<AvatarConfig>) => onChange({ ...value, ...patch });
   const family = headFamilies.find((f) => f.id === value.headFamily) ?? headFamilies[0];
   const headSheet = useHeadSheet(findHeadUrl(value.headFamily, value.hairColor));
   const styleCount = headSheet?.rows.length ?? 0;
-
-  const [preview, setPreview] = useState<{ pose: Pose; key: number }>({ pose: 'idle', key: 0 });
-  useEffect(() => {
-    const ms = PREVIEW_POSES.find((p) => p.pose === preview.pose)?.ms;
-    if (!ms) return;
-    const timer = setTimeout(() => setPreview((p) => ({ pose: 'idle', key: p.key })), ms);
-    return () => clearTimeout(timer);
-  }, [preview]);
 
   const changeFamily = (id: string) => {
     const next = headFamilies.find((f) => f.id === id);
@@ -48,32 +30,7 @@ export function AvatarEditor({ value, onChange }: AvatarEditorProps) {
       <legend>Personagem</legend>
 
       <div className={styles.layout}>
-        <div className={styles.preview}>
-          <div className={styles.stage}>
-            <AvatarCanvas key={preview.key} avatar={value} pose={preview.pose} scale={2} />
-          </div>
-          <div className={styles.poses} role="group" aria-label="Pré-visualizar pose">
-            {PREVIEW_POSES.map(({ pose, label }) => (
-              <Button key={pose} size="sm" active={preview.pose === pose} onClick={() => setPreview((p) => ({ pose, key: p.key + 1 }))}>
-                {label}
-              </Button>
-            ))}
-          </div>
-          <div className={styles.offsets}>
-            <label>
-              Cabeça X
-              <input type="number" value={value.headOffsetX} onChange={(e) => update({ headOffsetX: Math.round(Number(e.target.value) || 0) })} />
-            </label>
-            <label>
-              Cabeça Y
-              <input type="number" value={value.headOffsetY} onChange={(e) => update({ headOffsetY: Math.round(Number(e.target.value) || 0) })} />
-            </label>
-            <label>
-              Escala
-              <input type="number" min={0.5} max={4} step={0.25} value={value.scale} onChange={(e) => update({ scale: Math.min(4, Math.max(0.5, Number(e.target.value) || 1)) })} />
-            </label>
-          </div>
-        </div>
+        <PosePreview>{(pose, key) => <AvatarCanvas key={key} avatar={value} pose={pose} scale={2} />}</PosePreview>
 
         <div className={styles.pickers}>
           <section>

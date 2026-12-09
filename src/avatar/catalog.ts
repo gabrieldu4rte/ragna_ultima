@@ -113,7 +113,6 @@ export const findBody = (id: string) => bodies.find((b) => b.id === id);
 export const findHeadUrl = (familyId: string, color: string): string | undefined =>
   headFamilies.find((f) => f.id === familyId)?.colors.find((c) => c.name === color)?.url;
 
-export const hasAvatarParts = (): boolean => bodies.length > 0 && headFamilies.length > 0;
 
 /** Avatar inicial; `null` se as folhas não estiverem no projeto. */
 export function createDefaultAvatar(className?: string, hair?: { color?: string; style?: number }): AvatarConfig | null {
@@ -127,8 +126,6 @@ export function createDefaultAvatar(className?: string, hair?: { color?: string;
     headFamily: family.id,
     hairColor: color.name,
     hairStyle: hair?.style ?? 0,
-    headOffsetX: 0,
-    headOffsetY: 0,
     scale: 1.25,
   };
 }

@@ -7,7 +7,6 @@ import { EncounterControls } from '../components/gm/EncounterControls';
 import { CombatantControls } from '../components/gm/CombatantControls';
 import { Roster } from '../components/gm/Roster';
 import { Button } from '../components/ui/Button';
-import { SpriteBankManager } from '../components/bank/SpriteBankManager';
 import panels from '../components/gm/Panels.module.css';
 import styles from './GMView.module.css';
 
@@ -16,7 +15,6 @@ const openPlayerScreen = () => window.open(`${location.pathname}#/telao`, 'fabul
 export function GMView() {
   const encounter = useActiveEncounter();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [bankOpen, setBankOpen] = useState(false);
   const handleSelect = useCallback((id: string) => setSelectedId((current) => (current === id ? null : id)), []);
   const selected = encounter?.combatants.find((c) => c.id === selectedId);
 
@@ -27,7 +25,6 @@ export function GMView() {
           Fabula <span>Ragnarok</span>
         </h1>
         <div className={styles.topActions}>
-          <Button onClick={() => setBankOpen(true)}>Banco de sprites</Button>
           <Button variant="primary" onClick={openPlayerScreen}>
             Abrir telão dos jogadores ↗
           </Button>
@@ -65,8 +62,6 @@ export function GMView() {
           </>
         )}
       </aside>
-
-      {bankOpen && <SpriteBankManager onClose={() => setBankOpen(false)} />}
     </div>
   );
 }
