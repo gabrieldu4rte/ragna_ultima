@@ -11,6 +11,8 @@ export type Action =
   | { type: 'encounter/create'; id: string; name: string; background: string }
   | { type: 'encounter/update'; encounterId: string; name: string; background: string }
   | { type: 'encounter/toggleEnemyHp'; encounterId: string }
+  | { type: 'encounter/toggleNpc'; encounterId: string; npcId: string }
+  | { type: 'encounter/setPortrait'; encounterId: string; npcId: string | null }
   | { type: 'encounter/remove'; encounterId: string }
   | { type: 'encounter/duplicate'; encounterId: string; newId: string }
   | { type: 'encounter/activate'; encounterId: string }

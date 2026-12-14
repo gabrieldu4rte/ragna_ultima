@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, type Ref } from 'react';
 import type { Combatant } from '../../domain/types';
 import { isDefeated, isInCrisis } from '../../domain/rules';
 import { Meter } from '../ui/Meter';
@@ -7,12 +7,13 @@ import styles from './BattlePanel.module.css';
 interface BattlePanelProps {
   heroes: Combatant[];
   enemies: Combatant[];
+  ref?: Ref<HTMLElement>;
 }
 
 /** Janela inferior no estilo dos JRPGs clássicos: inimigos à esquerda, grupo à direita. */
-export const BattlePanel = memo(function BattlePanel({ heroes, enemies }: BattlePanelProps) {
+export const BattlePanel = memo(function BattlePanel({ heroes, enemies, ref }: BattlePanelProps) {
   return (
-    <footer className={styles.panel}>
+    <footer ref={ref} className={styles.panel}>
       <ul className={`${styles.window} ${styles.enemyList}`}>
         {enemies.length === 0 && <li className={styles.muted}>—</li>}
         {enemies.map((e) => (

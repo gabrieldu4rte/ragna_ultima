@@ -167,9 +167,31 @@ entry with the same name as the file.
 
 On KO, the enemy shows its death frame and then fades out on the player screen. With
 **PV/PM inimigo visível** turned on, each monster shows its HP and MP (numbers and bars) under its name.
+The GM panel shows the same labels as the player screen; the full numbers are always in the inspector.
+
+Names and HP/MP boxes are drawn on a layer above every sprite, so a unit in front never hides them.
+On wide screens, where the status window sits over the bottom of the scene, the usable floor ends
+above it (measured live), so feet and labels never end up under the window. When the enemies' HP/MP
+is visible, their lanes are spaced further apart so the boxes do not touch.
 
 The Ragnarok Online sprites are not part of the repository. The files in these folders are yours, and
 they ship with the build/deploy.
+
+## NPCs
+
+NPCs live in `sprite-bank/npcs/`: `<name>.png` is the in-scene sprite (facing left/front, like RO
+sprites) and `<name>_portrait.png` is the portrait. `sprite-bank/npcs/npcs.json` can set the displayed
+name (`{ "lime": { "label": "Lime" } }`).
+
+In the GM panel, the **NPCs** box lists them:
+
+- **+ Cena** places the NPC in the current scene, standing in the middle of the floor, between the two
+  groups. Click it again to take the NPC out.
+- **Retrato** opens the NPC's portrait on the player screen, like a game dialogue window without the
+  text box: it slides in from the left over a slightly darkened scene. **Fechar retrato** closes it.
+  In the GM panel you can also click the NPC in the scene, or the portrait itself, to toggle it.
+
+Only one portrait is open at a time. Taking the NPC out of the scene also closes its portrait.
 
 ## Backgrounds
 

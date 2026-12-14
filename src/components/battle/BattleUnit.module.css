@@ -105,18 +105,25 @@ button.unit[data-side='enemy'][data-defeated] {
   pointer-events: auto;
 }
 
+/* O rótulo acompanha a unidade: some com o inimigo derrotado (no telão) e fica translúcido se oculto. */
+.label[data-side='enemy'][data-defeated] {
+  opacity: 0;
+  transition: opacity 0.8s ease-in 1.2s;
+}
+
+.label[data-side='enemy'][data-defeated][data-gm],
+.label[data-hidden] {
+  opacity: 0.4;
+}
+
 .unit[data-hidden] {
   opacity: 0.35;
   border-style: dashed;
   border-color: rgba(255, 255, 255, 0.35);
 }
 
-/* Nome e barras ficam sob os pés, fora da caixa da unidade (o ponto de apoio é a base da figura). */
+/* Nome, PV/PM e status: desenhados pelo palco numa camada acima das figuras, sob os pés de cada unidade. */
 .label {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  translate: -50% 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -129,7 +136,7 @@ button.unit[data-side='enemy'][data-defeated] {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: calc(2 * var(--u, 1px)) calc(4 * var(--u, 1px));
-  width: calc(124 * var(--u, 1px));
+  width: calc(104 * var(--u, 1px));
   margin: 0;
   padding: calc(3 * var(--u, 1px)) calc(5 * var(--u, 1px));
   border-radius: calc(4 * var(--u, 1px));
@@ -158,9 +165,12 @@ button.unit[data-side='enemy'][data-defeated] {
   color: #fff;
   text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
   white-space: nowrap;
+  max-width: calc(112 * var(--u, 1px));
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.unit[data-acted] .name::after {
+.label[data-acted] .name::after {
   content: ' ✓';
   color: #9fe89f;
 }

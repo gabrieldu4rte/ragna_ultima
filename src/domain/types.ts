@@ -84,6 +84,10 @@ export interface Encounter {
   round: number;
   /** Exibe barras de PV dos inimigos para os jogadores (ex.: após a ação Estudar). */
   showEnemyHp: boolean;
+  /** NPCs em cena (ids de /sprite-bank/npcs). Ausente em encontros antigos. */
+  npcs?: string[];
+  /** NPC com o retrato aberto no telão. */
+  portraitNpcId?: string | null;
   combatants: Combatant[];
 }
 

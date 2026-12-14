@@ -66,4 +66,15 @@ describe('regras', () => {
     expect(isInCrisis({ hp: 16, maxHp: 30 })).toBe(false);
     expect(isInCrisis({ hp: 0, maxHp: 30 })).toBe(false);
   });
+
+  it('coloca NPCs em cena e abre/fecha o retrato; tirar o NPC fecha o retrato dele', () => {
+    const enc = (st: AppState) => st.encounters.find((e) => e.id === ENC)!;
+    let s = reducer(createInitialState(), { type: 'encounter/toggleNpc', encounterId: ENC, npcId: 'lime' });
+    expect(enc(s).npcs).toEqual(['lime']);
+    s = reducer(s, { type: 'encounter/setPortrait', encounterId: ENC, npcId: 'lime' });
+    expect(enc(s).portraitNpcId).toBe('lime');
+    s = reducer(s, { type: 'encounter/toggleNpc', encounterId: ENC, npcId: 'lime' });
+    expect(enc(s).npcs).toEqual([]);
+    expect(enc(s).portraitNpcId).toBeNull();
+  });
 });

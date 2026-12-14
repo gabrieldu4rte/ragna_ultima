@@ -1,0 +1,4 @@
+{
+  "$comment": "NPCs: <nome>.png é o sprite na cena (olhando para a esquerda/frente, como os de RO) e <nome>_portrait.png o retrato do telão. Aqui, opcionalmente, o nome exibido.",
+  "lime": { "label": "Lime" }
+}

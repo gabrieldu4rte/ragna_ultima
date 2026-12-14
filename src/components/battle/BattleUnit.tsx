@@ -13,14 +13,17 @@ import styles from './BattleUnit.module.css';
 
 interface BattleUnitProps {
   combatant: Combatant;
-  showHp: boolean;
   /** Visão do mestre: ocultos aparecem translúcidos e a unidade é clicável. */
   gmView?: boolean;
   selected?: boolean;
   onSelect?: (id: string) => void;
 }
 
-export const BattleUnit = memo(function BattleUnit({ combatant, showHp, gmView = false, selected = false, onSelect }: BattleUnitProps) {
+/**
+ * Figura da unidade (sprite, pose, números de dano). O nome e o PV/PM ficam em `UnitLabel`, desenhado
+ * numa camada acima de todas as figuras para nunca ficar escondido atrás de quem está à frente.
+ */
+export const BattleUnit = memo(function BattleUnit({ combatant, gmView = false, selected = false, onSelect }: BattleUnitProps) {
   const deltas = useValueDeltas(combatant.hp);
   const monster = combatant.avatar ? undefined : findMonster(combatant.monsterId);
   const pose = usePose(combatant, monster ? monsterAttackMs(monster) : undefined);
@@ -48,33 +51,6 @@ export const BattleUnit = memo(function BattleUnit({ combatant, showHp, gmView =
           <PlaceholderSprite name={combatant.name} color={combatant.color} side={combatant.side} />
         )}
       </div>
-      <div className={styles.label}>
-        <span className={styles.name}>{combatant.name}</span>
-        {showHp && (
-          // PV e PM do inimigo visíveis (ex.: após a ação Estudar): número + barra em uma linha cada.
-          <dl className={styles.stats}>
-            <dt>PV</dt>
-            <dd>
-              <span>
-                {combatant.hp}/{combatant.maxHp}
-              </span>
-              <Meter value={combatant.hp} max={combatant.maxHp} kind="hp" crisis={crisis} />
-            </dd>
-            {combatant.maxMp > 0 && (
-              <>
-                <dt>PM</dt>
-                <dd>
-                  <span>
-                    {combatant.mp}/{combatant.maxMp}
-                  </span>
-                  <Meter value={combatant.mp} max={combatant.maxMp} kind="mp" />
-                </dd>
-              </>
-            )}
-          </dl>
-        )}
-        <StatusBadges statuses={combatant.statuses} />
-      </div>
     </>
   );
 
@@ -97,6 +73,54 @@ export const BattleUnit = memo(function BattleUnit({ combatant, showHp, gmView =
   ) : (
     <div className={styles.unit} {...stateProps}>
       {content}
+    </div>
+  );
+});
+
+interface UnitLabelProps {
+  combatant: Combatant;
+  /** PV/PM em números e barras (inimigos com "PV/PM inimigo visível"). */
+  showHp: boolean;
+  gmView?: boolean;
+}
+
+/** Nome, PV/PM e status sob os pés da unidade. */
+export const UnitLabel = memo(function UnitLabel({ combatant, showHp, gmView = false }: UnitLabelProps) {
+  const crisis = isInCrisis(combatant);
+  return (
+    <div
+      className={styles.label}
+      data-side={combatant.side}
+      data-defeated={isDefeated(combatant) || undefined}
+      data-acted={combatant.hasActed || undefined}
+      data-hidden={combatant.hidden || undefined}
+      data-gm={gmView || undefined}
+    >
+      <span className={styles.name}>{combatant.name}</span>
+      {showHp && (
+        // PV e PM do inimigo visíveis (ex.: após a ação Estudar): número + barra em uma linha cada.
+        <dl className={styles.stats}>
+          <dt>PV</dt>
+          <dd>
+            <span>
+              {combatant.hp}/{combatant.maxHp}
+            </span>
+            <Meter value={combatant.hp} max={combatant.maxHp} kind="hp" crisis={crisis} />
+          </dd>
+          {combatant.maxMp > 0 && (
+            <>
+              <dt>PM</dt>
+              <dd>
+                <span>
+                  {combatant.mp}/{combatant.maxMp}
+                </span>
+                <Meter value={combatant.mp} max={combatant.maxMp} kind="mp" />
+              </dd>
+            </>
+          )}
+        </dl>
+      )}
+      <StatusBadges statuses={combatant.statuses} />
     </div>
   );
 });

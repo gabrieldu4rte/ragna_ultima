@@ -1,0 +1,80 @@
+.figure {
+  display: block;
+  width: calc(var(--w, 33) * var(--scale, 1.25) * var(--px, 1px));
+  height: calc(var(--h, 94) * var(--scale, 1.25) * var(--px, 1px));
+  image-rendering: pixelated;
+  filter: drop-shadow(0 calc(6 * var(--u, 1px)) calc(4 * var(--u, 1px)) rgba(0, 0, 0, 0.45));
+  user-select: none;
+}
+
+.figure[data-loading] {
+  opacity: 0;
+}
+
+/* Retrato: entra deslizando pela esquerda sobre um leve escurecimento, acima das unidades. */
+.portraitLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 180;
+  pointer-events: none;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(5, 6, 20, 0.6) 0%, rgba(5, 6, 20, 0.25) 40%, transparent 65%);
+  animation: fadeIn 0.4s ease-out both;
+}
+
+.portrait {
+  position: absolute;
+  left: 4%;
+  bottom: 0;
+  height: 90%;
+  max-width: 45%;
+  object-fit: contain;
+  object-position: bottom left;
+  filter: drop-shadow(0 0 calc(12 * var(--u, 1px)) rgba(0, 0, 0, 0.55));
+  animation: slideIn 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  user-select: none;
+}
+
+.portrait[data-clickable] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.portraitLayer[data-leaving] .shade {
+  animation: fadeOut 0.35s ease-in both;
+}
+
+.portraitLayer[data-leaving] .portrait {
+  animation: slideOut 0.35s ease-in both;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; translate: -12% 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes slideOut {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: -12% 0; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait,
+  .shade {
+    animation-duration: 0.01s;
+  }
+}

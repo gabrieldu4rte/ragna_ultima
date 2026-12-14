@@ -1,0 +1,17 @@
+.item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.thumb {
+  width: 28px;
+  height: 36px;
+  object-fit: contain;
+  object-position: center top;
+  image-rendering: pixelated;
+}

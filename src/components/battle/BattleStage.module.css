@@ -63,6 +63,45 @@
   color: #ffe27a;
 }
 
+/* Rótulos (nome, PV/PM): acima de todas as figuras, sob os pés de cada uma. */
+.labels {
+  position: absolute;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+}
+
+.labelSlot {
+  position: absolute;
+  translate: -50% 0;
+  margin-top: calc(-2 * var(--u));
+}
+
+.npcName {
+  display: block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: calc(7 * var(--u));
+  color: #ffe9a8;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+  white-space: nowrap;
+}
+
+/* NPC no painel do mestre: clicável para abrir/fechar o retrato. */
+.npc {
+  display: block;
+  padding: calc(4 * var(--u));
+  border: calc(2 * var(--u)) solid transparent;
+  border-radius: calc(8 * var(--u));
+  background: none;
+  cursor: pointer;
+}
+
+.npc:hover,
+.npc[data-active] {
+  border-color: rgba(255, 230, 120, 0.85);
+  background: rgba(255, 230, 120, 0.08);
+}
+
 /* Ponto de apoio = pés da unidade; unidades ao fundo ficam um pouco menores. */
 .slot {
   position: absolute;

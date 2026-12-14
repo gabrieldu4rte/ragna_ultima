@@ -115,6 +115,21 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'encounter/toggleEnemyHp':
       return updateEncounter(state, action.encounterId, (e) => ({ ...e, showEnemyHp: !e.showEnemyHp }));
 
+    case 'encounter/toggleNpc':
+      return updateEncounter(state, action.encounterId, (e) => {
+        const current = e.npcs ?? [];
+        const leaving = current.includes(action.npcId);
+        return {
+          ...e,
+          npcs: leaving ? current.filter((id) => id !== action.npcId) : [...current, action.npcId],
+          // Tirar o NPC de cena fecha o retrato dele.
+          portraitNpcId: leaving && e.portraitNpcId === action.npcId ? null : (e.portraitNpcId ?? null),
+        };
+      });
+
+    case 'encounter/setPortrait':
+      return updateEncounter(state, action.encounterId, (e) => ({ ...e, portraitNpcId: action.npcId }));
+
     case 'encounter/remove': {
       const encounters = state.encounters.filter((e) => e.id !== action.encounterId);
       const activeEncounterId =

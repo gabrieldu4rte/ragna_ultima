@@ -4,6 +4,8 @@
   (`... Heads (<Family>) - <Color>.png`). Head-fitting fixes: `classes/rig-overrides.json`.
 - `monsters/`: monster sheets (`... Enemies - <Name>.png`). The frames of each pose are listed in
   `monsters/monsters.json`; a monster only shows up in the app once it has an entry there.
+- `npcs/`: NPC sprites (`<name>.png`) and portraits (`<name>_portrait.png`). Displayed names:
+  `npcs/npcs.json`.
 - `backgrounds/`: 16:9 backgrounds for the scene menu. Name, floor band and ambient effects:
   `backgrounds/backgrounds.json`.
 

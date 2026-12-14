@@ -8,6 +8,7 @@ import { CombatantControls } from '../components/gm/CombatantControls';
 import { Roster } from '../components/gm/Roster';
 import { Button } from '../components/ui/Button';
 import { RoomPanel } from '../components/gm/RoomPanel';
+import { NpcPanel } from '../components/gm/NpcPanel';
 import { cloudEnabled } from '../sync/cloud';
 import { playerScreenUrl, useRoomPublisher } from '../sync/publisher';
 import panels from '../components/gm/Panels.module.css';
@@ -48,6 +49,7 @@ export function GMView() {
 
       <aside className={styles.sidebar}>
         <EncounterList />
+        {encounter && <NpcPanel encounter={encounter} />}
         <LibraryPanel encounterId={encounter?.id ?? null} />
       </aside>
 
