@@ -18,9 +18,9 @@ interface BattleStageProps {
   onSelect?: (id: string) => void;
 }
 
-/** Espaço sob os pés para nome (e PV/PM dos inimigos), em fração da altura da cena (1/450 = 1 unidade). */
-const LABEL_SPACE = 18 / 450;
-const LABEL_SPACE_WITH_STATS = 46 / 450;
+/** Espaço sob os pés para status (e PV/PM dos inimigos), em fração da altura da cena (1/450 = 1 unidade). */
+const LABEL_SPACE = 12 / 450;
+const LABEL_SPACE_WITH_STATS = 38 / 450;
 
 const slotStyle = ({ x, y, depth }: Slot): CSSProperties =>
   ({
@@ -65,7 +65,8 @@ function useCoveredBottom() {
  * tudo (sprites, textos, janelas) escala com a altura da cena, então nada escapa dela.
  * Em telas largas a janela de status fica sobre a base da cena (e o chão útil termina acima dela);
  * em telas mais altas que 16:9 (tablet 4:3, retrato) ela vai para baixo da cena.
- * Nomes e PV/PM ficam numa camada acima das figuras, para nunca ficarem escondidos.
+ * PV/PM e status ficam numa camada acima das figuras, para nunca ficarem escondidos; os nomes ficam
+ * na janela de status, que marca a unidade selecionada pelo mestre.
  */
 export const BattleStage = memo(function BattleStage({ encounter, gmView = false, selectedId, onSelect }: BattleStageProps) {
   const background = findBackground(encounter.background);
@@ -148,14 +149,9 @@ export const BattleStage = memo(function BattleStage({ encounter, gmView = false
           ))}
 
           <div className={styles.labels}>
-            {npcsInScene.map(({ npc, slot }) => (
-              <div key={`npc-${npc.id}`} className={styles.labelSlot} style={labelStyle(slot)}>
-                <span className={styles.npcName}>{npc.label}</span>
-              </div>
-            ))}
             {placed.map(({ combatant: c, slot }) => (
               <div key={c.id} className={styles.labelSlot} style={labelStyle(slot)}>
-                {/* Heróis já têm PV/PM/PI na janela de baixo; sob os pés fica só o nome. */}
+                {/* Sem nomes na cena (ficam na janela de status); só PV/PM dos inimigos, se visível, e status. */}
                 <UnitLabel combatant={c} showHp={c.side === 'enemy' && showEnemyStats} gmView={gmView} />
               </div>
             ))}
@@ -164,7 +160,7 @@ export const BattleStage = memo(function BattleStage({ encounter, gmView = false
           <Portrait npcId={portraitId} onClose={gmView ? () => togglePortrait(portraitId!) : undefined} />
         </section>
 
-        <BattlePanel ref={panelRef} heroes={heroes} enemies={enemies} />
+        <BattlePanel ref={panelRef} heroes={heroes} enemies={enemies} selectedId={encounter.selectedId ?? null} />
       </div>
     </div>
   );

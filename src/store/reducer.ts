@@ -127,6 +127,9 @@ export function reducer(state: AppState, action: Action): AppState {
         };
       });
 
+    case 'encounter/select':
+      return updateEncounter(state, action.encounterId, (e) => ({ ...e, selectedId: action.combatantId }));
+
     case 'encounter/setPortrait':
       return updateEncounter(state, action.encounterId, (e) => ({ ...e, portraitNpcId: action.npcId }));
 
@@ -193,6 +196,7 @@ export function reducer(state: AppState, action: Action): AppState {
       return updateEncounter(state, action.encounterId, (e) => ({
         ...e,
         combatants: e.combatants.filter((c) => c.id !== action.combatantId),
+        selectedId: e.selectedId === action.combatantId ? null : (e.selectedId ?? null),
       }));
 
     case 'combatant/adjust':

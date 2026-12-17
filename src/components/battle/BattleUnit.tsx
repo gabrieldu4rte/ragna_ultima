@@ -84,7 +84,7 @@ interface UnitLabelProps {
   gmView?: boolean;
 }
 
-/** Nome, PV/PM e status sob os pés da unidade. */
+/** PV/PM (inimigos, quando visível) e status sob os pés da unidade. Os nomes ficam na janela de status. */
 export const UnitLabel = memo(function UnitLabel({ combatant, showHp, gmView = false }: UnitLabelProps) {
   const crisis = isInCrisis(combatant);
   return (
@@ -96,7 +96,6 @@ export const UnitLabel = memo(function UnitLabel({ combatant, showHp, gmView = f
       data-hidden={combatant.hidden || undefined}
       data-gm={gmView || undefined}
     >
-      <span className={styles.name}>{combatant.name}</span>
       {showHp && (
         // PV e PM do inimigo visíveis (ex.: após a ação Estudar): número + barra em uma linha cada.
         <dl className={styles.stats}>

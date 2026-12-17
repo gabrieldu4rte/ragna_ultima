@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useActiveEncounter } from '../store/appStore';
+import { useCallback, useEffect, useRef } from 'react';
+import { dispatch, useActiveEncounter } from '../store/appStore';
 import { BattleStage } from '../components/battle/BattleStage';
 import { EncounterList } from '../components/gm/EncounterList';
 import { LibraryPanel } from '../components/gm/LibraryPanel';
@@ -21,8 +21,15 @@ const openPlayerScreen = (roomId: string) =>
 export function GMView() {
   const encounter = useActiveEncounter();
   const { roomId } = useRoomPublisher();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const handleSelect = useCallback((id: string) => setSelectedId((current) => (current === id ? null : id)), []);
+  // A seleção fica no encontro: a janela de status (também no telão) marca quem está selecionado.
+  const selectedId = encounter?.selectedId ?? null;
+  const encounterId = encounter?.id;
+  const handleSelect = useCallback(
+    (id: string) => {
+      if (encounterId) dispatch({ type: 'encounter/select', encounterId, combatantId: selectedId === id ? null : id });
+    },
+    [encounterId, selectedId],
+  );
   const selected = encounter?.combatants.find((c) => c.id === selectedId);
   const selectedRef = useRef<HTMLElement>(null);
 

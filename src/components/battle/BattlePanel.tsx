@@ -7,17 +7,19 @@ import styles from './BattlePanel.module.css';
 interface BattlePanelProps {
   heroes: Combatant[];
   enemies: Combatant[];
+  /** Unidade selecionada pelo mestre: destacada com o cursor ▶ (como a vez/alvo nos JRPGs). */
+  selectedId?: string | null;
   ref?: Ref<HTMLElement>;
 }
 
 /** Janela inferior no estilo dos JRPGs clássicos: inimigos à esquerda, grupo à direita. */
-export const BattlePanel = memo(function BattlePanel({ heroes, enemies, ref }: BattlePanelProps) {
+export const BattlePanel = memo(function BattlePanel({ heroes, enemies, selectedId = null, ref }: BattlePanelProps) {
   return (
     <footer ref={ref} className={styles.panel}>
       <ul className={`${styles.window} ${styles.enemyList}`}>
         {enemies.length === 0 && <li className={styles.muted}>—</li>}
         {enemies.map((e) => (
-          <li key={e.id} data-defeated={isDefeated(e) || undefined}>
+          <li key={e.id} data-defeated={isDefeated(e) || undefined} data-selected={e.id === selectedId || undefined}>
             <span>{e.name}</span>
             {isInCrisis(e) && <span className={styles.crisis}>CRISE</span>}
           </li>
@@ -37,8 +39,16 @@ export const BattlePanel = memo(function BattlePanel({ heroes, enemies, ref }: B
           {heroes.map((h) => {
             const crisis = isInCrisis(h);
             return (
-              <tr key={h.id} data-defeated={isDefeated(h) || undefined} data-crisis={crisis || undefined} data-acted={h.hasActed || undefined}>
-                <th scope="row">{h.name}</th>
+              <tr
+                key={h.id}
+                data-defeated={isDefeated(h) || undefined}
+                data-crisis={crisis || undefined}
+                data-acted={h.hasActed || undefined}
+                data-selected={h.id === selectedId || undefined}
+              >
+                <th scope="row">
+                  <span className={styles.heroName}>{h.name}</span>
+                </th>
                 <td>
                   <div>
                     <span className={styles.value}>

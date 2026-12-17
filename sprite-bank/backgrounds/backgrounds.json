@@ -56,5 +56,23 @@
     "mists": [
       { "y": 0.08, "height": 0.22, "color": "rgba(255, 236, 200, 0.07)" }
     ]
+  },
+  "payon_forest.jpeg": {
+    "label": "Floresta de Payon",
+    "floorTop": 0.54,
+    "floorBottom": 0.78,
+    "lights": [
+      { "x": 0.867, "y": 0.314, "size": 0.2, "color": "#ffb35c", "kind": "flicker" },
+      { "x": 0.152, "y": 0.37, "size": 0.14, "color": "#ffa24a", "kind": "flicker" },
+      { "x": 0.575, "y": 0.1, "size": 0.45, "color": "rgba(235, 255, 205, 0.32)", "kind": "flicker" },
+      { "x": 0.25, "y": 0.222, "size": 0.045, "color": "#e8ff9a", "kind": "wisp" },
+      { "x": 0.717, "y": 0.267, "size": 0.045, "color": "#e8ff9a", "kind": "wisp" },
+      { "x": 0.821, "y": 0.163, "size": 0.04, "color": "#e8ff9a", "kind": "wisp" },
+      { "x": 0.392, "y": 0.348, "size": 0.04, "color": "#e8ff9a", "kind": "wisp" }
+    ],
+    "mists": [
+      { "y": 0.32, "height": 0.11, "color": "rgba(220, 240, 235, 0.2)" },
+      { "y": 0.2, "height": 0.12, "color": "rgba(200, 230, 210, 0.12)" }
+    ]
   }
 }

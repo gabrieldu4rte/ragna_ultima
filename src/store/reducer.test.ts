@@ -77,4 +77,14 @@ describe('regras', () => {
     expect(enc(s).npcs).toEqual([]);
     expect(enc(s).portraitNpcId).toBeNull();
   });
+
+  it('guarda a unidade selecionada no encontro e limpa ao removê-la', () => {
+    const enc = (st: AppState) => st.encounters.find((e) => e.id === ENC)!;
+    let s = reducer(withSpores(), { type: 'encounter/select', encounterId: ENC, combatantId: 'p1' });
+    expect(enc(s).selectedId).toBe('p1');
+    s = reducer(s, { type: 'combatant/remove', encounterId: ENC, combatantId: 'p2' });
+    expect(enc(s).selectedId).toBe('p1');
+    s = reducer(s, { type: 'combatant/remove', encounterId: ENC, combatantId: 'p1' });
+    expect(enc(s).selectedId).toBeNull();
+  });
 });

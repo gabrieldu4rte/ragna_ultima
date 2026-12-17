@@ -88,6 +88,8 @@ export interface Encounter {
   npcs?: string[];
   /** NPC com o retrato aberto no telão. */
   portraitNpcId?: string | null;
+  /** Unidade selecionada pelo mestre, marcada na janela de status (também no telão). */
+  selectedId?: string | null;
   combatants: Combatant[];
 }
 

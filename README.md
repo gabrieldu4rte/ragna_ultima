@@ -24,7 +24,8 @@ the URL hash (`#/telao`), so no rewrites are needed.
 1. **Encontros** (encounters, left): `+ Novo` opens the scene menu, where you set a name and pick a
    background. **Editar cena** (in the inspector) reopens the same menu.
 2. **Library** (left): hero and monster sheets. `+` adds a sheet to the active encounter, `✎` edits it.
-3. **Stage** (center): click a unit to select it.
+3. **Stage** (center): click a unit to select it. The selected unit is marked with ▶ in the status
+   window, on the player screen too.
 4. **Inspector** (right):
    - rounds;
    - **PV/PM inimigo visível**, which shows the enemies' HP and MP (numbers and bars) on the player
@@ -169,7 +170,11 @@ On KO, the enemy shows its death frame and then fades out on the player screen. 
 **PV/PM inimigo visível** turned on, each monster shows its HP and MP (numbers and bars) under its name.
 The GM panel shows the same labels as the player screen; the full numbers are always in the inspector.
 
-Names and HP/MP boxes are drawn on a layer above every sprite, so a unit in front never hides them.
+Units have no name labels in the scene; names live in the status window. The unit the GM selects
+(in the scene or in the combatant list) is marked there with a blinking ▶ cursor and a highlight, on
+the GM panel and on the player screen alike, like the active turn or target in classic JRPGs.
+
+HP/MP boxes and status badges are drawn on a layer above every sprite, so a unit in front never hides them.
 On wide screens, where the status window sits over the bottom of the scene, the usable floor ends
 above it (measured live), so feet and labels never end up under the window. When the enemies' HP/MP
 is visible, their lanes are spaced further apart so the boxes do not touch.
