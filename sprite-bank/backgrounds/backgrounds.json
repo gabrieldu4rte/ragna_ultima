@@ -74,5 +74,29 @@
       { "y": 0.32, "height": 0.11, "color": "rgba(220, 240, 235, 0.2)" },
       { "y": 0.2, "height": 0.12, "color": "rgba(200, 230, 210, 0.12)" }
     ]
+  },
+  "payon.jpeg": {
+    "label": "Payon",
+    "floorTop": 0.66,
+    "floorBottom": 0.8,
+    "lights": [
+      { "x": 0.318, "y": 0.085, "size": 0.13, "color": "rgba(255, 206, 120, 0.55)", "kind": "flicker" },
+      { "x": 0.128, "y": 0.165, "size": 0.1, "color": "rgba(255, 206, 120, 0.5)", "kind": "flicker" },
+      { "x": 0.078, "y": 0.165, "size": 0.09, "color": "rgba(255, 140, 120, 0.42)", "kind": "flicker" },
+      { "x": 0.188, "y": 0.155, "size": 0.09, "color": "rgba(255, 140, 120, 0.42)", "kind": "flicker" },
+      { "x": 0.25, "y": 0.135, "size": 0.09, "color": "rgba(255, 140, 120, 0.42)", "kind": "flicker" },
+      { "x": 0.176, "y": 0.225, "size": 0.06, "color": "rgba(255, 140, 120, 0.38)", "kind": "flicker" },
+      { "x": 0.22, "y": 0.245, "size": 0.05, "color": "rgba(255, 140, 120, 0.38)", "kind": "flicker" },
+      { "x": 0.26, "y": 0.27, "size": 0.05, "color": "rgba(255, 140, 120, 0.38)", "kind": "flicker" },
+      { "x": 0.5, "y": 0.345, "size": 0.045, "color": "#ffc46b", "kind": "flicker" },
+      { "x": 0.554, "y": 0.363, "size": 0.04, "color": "#ffc46b", "kind": "flicker" },
+      { "x": 0.6, "y": 0.27, "size": 0.035, "color": "#ffc46b", "kind": "flicker" },
+      { "x": 0.665, "y": 0.255, "size": 0.035, "color": "#ffc46b", "kind": "flicker" },
+      { "x": 0.735, "y": 0.235, "size": 0.035, "color": "#ffc46b", "kind": "flicker" }
+    ],
+    "mists": [
+      { "y": 0.2, "height": 0.12, "color": "rgba(232, 242, 245, 0.14)" },
+      { "y": 0.32, "height": 0.08, "color": "rgba(236, 240, 238, 0.12)" }
+    ]
   }
 }
