@@ -186,7 +186,9 @@ they ship with the build/deploy.
 
 NPCs live in `sprite-bank/npcs/`: `<name>.png` is the in-scene sprite (facing left/front, like RO
 sprites) and `<name>_portrait.png` is the portrait. `sprite-bank/npcs/npcs.json` can set the displayed
-name (`{ "lime": { "label": "Lime" } }`).
+name (`{ "lime": { "label": "Lime" } }`) and `portraitScale`, a multiplier for the portrait size on the
+player screen (default 1). Use it when a portrait has more empty space around the character than the
+others, so every character shows at the same size; anything taller than the scene is cut at the top.
 
 In the GM panel, the **NPCs** box lists them:
 

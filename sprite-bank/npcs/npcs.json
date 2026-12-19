@@ -1,5 +1,5 @@
 {
-  "$comment": "NPCs: <nome>.png é o sprite na cena (olhando para a esquerda/frente, como os de RO) e <nome>_portrait.png o retrato do telão. Aqui, opcionalmente, o nome exibido.",
+  "$comment": "NPCs: <nome>.png é o sprite na cena (olhando para a esquerda/frente, como os de RO) e <nome>_portrait.png o retrato do telão. Aqui, opcionalmente, o nome exibido (label) e portraitScale, que multiplica o tamanho do retrato no telão (1 = padrão; use para igualar retratos com mais margem em volta do personagem).",
   "lime": { "label": "Lime" },
-  "payon_guard": { "label": "Guarda de Payon" }
+  "payon_guard": { "label": "Guarda de Payon", "portraitScale": 1.25 }
 }

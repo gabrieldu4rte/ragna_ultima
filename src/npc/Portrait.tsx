@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { findNpc } from './catalog';
 import styles from './Npc.module.css';
 
@@ -42,6 +42,7 @@ export function Portrait({ npcId, onClose }: PortraitProps) {
         key={npc.id}
         className={styles.portrait}
         src={npc.portraitUrl}
+        style={{ '--portrait-scale': npc.portraitScale } as CSSProperties}
         alt={`Retrato de ${npc.label}`}
         draggable={false}
         onClick={onClose}

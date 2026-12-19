@@ -30,8 +30,9 @@
   position: absolute;
   left: 4%;
   bottom: 0;
-  height: 90%;
-  max-width: 45%;
+  /* --portrait-scale (npcs.json) iguala retratos desenhados com mais margem; o excesso some no topo da cena. */
+  height: calc(90% * var(--portrait-scale, 1));
+  max-width: calc(45% * var(--portrait-scale, 1));
   object-fit: contain;
   object-position: bottom left;
   filter: drop-shadow(0 0 calc(12 * var(--u, 1px)) rgba(0, 0, 0, 0.55));
