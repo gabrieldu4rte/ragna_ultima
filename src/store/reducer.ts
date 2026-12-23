@@ -61,6 +61,51 @@ const setResource = (c: Combatant, resource: ResourceKey, value: number): Combat
   [resource]: clamp(Math.round(value), 0, c[MAX_KEY[resource]]),
 });
 
+/**
+ * Heróis são os mesmos personagens em todos os encontros: PV, PM, PI e condições acompanham o
+ * personagem (mesma ficha), não o encontro. Monstros continuam independentes em cada encontro.
+ */
+const sharesState = (c: Combatant): c is Combatant & { templateId: string } => c.side === 'hero' && !!c.templateId;
+
+const withHeroState = (target: Combatant, source: Pick<Combatant, 'hp' | 'mp' | 'ip' | 'statuses'>): Combatant => ({
+  ...target,
+  hp: clamp(source.hp, 0, target.maxHp),
+  mp: clamp(source.mp, 0, target.maxMp),
+  ip: clamp(source.ip, 0, target.maxIp),
+  statuses: [...source.statuses],
+});
+
+/** Copia o estado de um herói para as outras instâncias da mesma ficha, em todos os encontros. */
+const shareHeroState = (state: AppState, sources: Combatant[]): AppState => {
+  const byTemplate = new Map(sources.filter(sharesState).map((c) => [c.templateId, c]));
+  if (byTemplate.size === 0) return state;
+  return {
+    ...state,
+    encounters: state.encounters.map((e) => ({
+      ...e,
+      combatants: e.combatants.map((c) => {
+        const source = sharesState(c) ? byTemplate.get(c.templateId) : undefined;
+        return source && source.id !== c.id ? withHeroState(c, source) : c;
+      }),
+    })),
+  };
+};
+
+const findCombatant = (state: AppState, encounterId: string, combatantId: string) =>
+  state.encounters.find((e) => e.id === encounterId)?.combatants.find((c) => c.id === combatantId);
+
+/** Aplica a mudança num combatente e, se for herói, leva o novo estado para os outros encontros. */
+const updateAndShare = (
+  state: AppState,
+  encounterId: string,
+  combatantId: string,
+  update: (combatant: Combatant) => Combatant,
+): AppState => {
+  const next = updateCombatant(state, encounterId, combatantId, update);
+  const changed = findCombatant(next, encounterId, combatantId);
+  return changed ? shareHeroState(next, [changed]) : next;
+};
+
 /** Propaga alterações de ficha para instâncias já colocadas em encontros, preservando o estado de combate. */
 const syncInstances = (state: AppState, template: CombatantTemplate): Encounter[] =>
   state.encounters.map((e) => ({
@@ -152,8 +197,12 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, encounters: [...state.encounters, copy], activeEncounterId: copy.id };
     }
 
-    case 'encounter/activate':
-      return { ...state, activeEncounterId: action.encounterId };
+    case 'encounter/activate': {
+      // Os heróis chegam ao encontro como estavam no anterior (cobre dados salvos antes da partilha).
+      const previous = state.encounters.find((e) => e.id === state.activeEncounterId);
+      const next = { ...state, activeEncounterId: action.encounterId };
+      return previous ? shareHeroState(next, previous.combatants) : next;
+    }
 
     case 'encounter/nextRound':
       return updateEncounter(state, action.encounterId, (e) => ({
@@ -169,8 +218,8 @@ export function reducer(state: AppState, action: Action): AppState {
         combatants: e.combatants.map((c) => ({ ...c, hasActed: false })),
       }));
 
-    case 'encounter/restoreAll':
-      return updateEncounter(state, action.encounterId, (e) => ({
+    case 'encounter/restoreAll': {
+      const restored = updateEncounter(state, action.encounterId, (e) => ({
         ...e,
         round: 1,
         combatants: e.combatants.map((c) => ({
@@ -182,14 +231,19 @@ export function reducer(state: AppState, action: Action): AppState {
           hasActed: false,
         })),
       }));
+      return shareHeroState(restored, restored.encounters.find((e) => e.id === action.encounterId)?.combatants ?? []);
+    }
 
     case 'combatant/addFromTemplate': {
       const template = state.library.find((t) => t.id === action.templateId);
       if (!template) return state;
-      return updateEncounter(state, action.encounterId, (e) => ({
-        ...e,
-        combatants: [...e.combatants, instantiate(template, action.id, nextSuffix(e, template))],
-      }));
+      // Um herói entra com o PV/PM/PI e as condições que já tem em outro encontro.
+      const existing =
+        template.side === 'hero' ? state.encounters.flatMap((e) => e.combatants).find((c) => c.templateId === template.id) : undefined;
+      return updateEncounter(state, action.encounterId, (e) => {
+        const instance = instantiate(template, action.id, nextSuffix(e, template));
+        return { ...e, combatants: [...e.combatants, existing ? withHeroState(instance, existing) : instance] };
+      });
     }
 
     case 'combatant/remove':
@@ -200,17 +254,17 @@ export function reducer(state: AppState, action: Action): AppState {
       }));
 
     case 'combatant/adjust':
-      return updateCombatant(state, action.encounterId, action.combatantId, (c) =>
+      return updateAndShare(state, action.encounterId, action.combatantId, (c) =>
         setResource(c, action.resource, c[action.resource] + action.delta),
       );
 
     case 'combatant/set':
-      return updateCombatant(state, action.encounterId, action.combatantId, (c) =>
+      return updateAndShare(state, action.encounterId, action.combatantId, (c) =>
         setResource(c, action.resource, action.value),
       );
 
     case 'combatant/toggleStatus':
-      return updateCombatant(state, action.encounterId, action.combatantId, (c) => ({
+      return updateAndShare(state, action.encounterId, action.combatantId, (c) => ({
         ...c,
         statuses: c.statuses.includes(action.status)
           ? c.statuses.filter((s) => s !== action.status)

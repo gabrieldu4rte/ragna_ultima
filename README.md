@@ -38,6 +38,11 @@ the URL hash (`#/telao`), so no rewrites are needed.
 5. **Abrir telão dos jogadores** opens the player screen (`#/telao`) in a separate window, already
    synced with the GM panel.
 
+Heroes carry their state between encounters: HP, MP, IP and conditions belong to the character
+(the hero sheet), so damage taken in one encounter is still there in the next, and a hero added to a
+new encounter arrives as they are. **Restaurar tudo** restores them everywhere. Monsters stay
+independent in each encounter, and "already acted" is per encounter.
+
 Built-in Fabula Ultima rules: **Crisis** at HP ≤ half, KO at 0 HP, IP only for heroes, and repeated
 enemies get a letter suffix (Esporo A, Esporo B…).
 

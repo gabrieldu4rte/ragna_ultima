@@ -87,4 +87,49 @@ describe('regras', () => {
     s = reducer(s, { type: 'combatant/remove', encounterId: ENC, combatantId: 'p1' });
     expect(enc(s).selectedId).toBeNull();
   });
+
+  describe('heróis mantêm PV/PM/PI e condições entre encontros', () => {
+    const OTHER = 'enc-2';
+    const heroIn = (st: AppState, enc: string) => st.encounters.find((e) => e.id === enc)!.combatants.find((c) => c.templateId === 'tpl-knight')!;
+    const twoEncounters = () => {
+      let s = withSpores(); // Cavaleiro h1 em ENC
+      s = reducer(s, { type: 'encounter/create', id: OTHER, name: 'Outro', background: '' });
+      return reducer(s, { type: 'combatant/addFromTemplate', encounterId: OTHER, templateId: 'tpl-knight', id: 'h2' });
+    };
+
+    it('dano, PM, PI e condições aparecem no mesmo herói nos outros encontros', () => {
+      let s = twoEncounters();
+      s = reducer(s, { type: 'combatant/adjust', encounterId: ENC, combatantId: 'h1', resource: 'hp', delta: -25 });
+      s = reducer(s, { type: 'combatant/set', encounterId: ENC, combatantId: 'h1', resource: 'mp', value: 7 });
+      s = reducer(s, { type: 'combatant/adjust', encounterId: ENC, combatantId: 'h1', resource: 'ip', delta: -2 });
+      s = reducer(s, { type: 'combatant/toggleStatus', encounterId: ENC, combatantId: 'h1', status: 'poisoned' });
+      expect(heroIn(s, OTHER)).toMatchObject({ hp: 35, mp: 7, ip: 4, statuses: ['poisoned'] });
+    });
+
+    it('um herói adicionado a outro encontro chega como está', () => {
+      let s = reducer(withSpores(), { type: 'combatant/adjust', encounterId: ENC, combatantId: 'h1', resource: 'hp', delta: -10 });
+      s = reducer(s, { type: 'encounter/create', id: OTHER, name: 'Outro', background: '' });
+      s = reducer(s, { type: 'combatant/addFromTemplate', encounterId: OTHER, templateId: 'tpl-knight', id: 'h2' });
+      expect(heroIn(s, OTHER).hp).toBe(50);
+    });
+
+    it('trocar de encontro leva o estado do encontro anterior (dados salvos antes da partilha)', () => {
+      let s = twoEncounters();
+      // Simula dados antigos, com o mesmo herói diferente em cada encontro.
+      s = {
+        ...s,
+        activeEncounterId: ENC,
+        encounters: s.encounters.map((e) => (e.id === ENC ? { ...e, combatants: e.combatants.map((c) => (c.id === 'h1' ? { ...c, hp: 12 } : c)) } : e)),
+      };
+      s = reducer(s, { type: 'encounter/activate', encounterId: OTHER });
+      expect(heroIn(s, OTHER).hp).toBe(12);
+    });
+
+    it('monstros continuam independentes em cada encontro', () => {
+      let s = reducer(withSpores(), { type: 'encounter/create', id: OTHER, name: 'Outro', background: '' });
+      s = reducer(s, { type: 'combatant/addFromTemplate', encounterId: OTHER, templateId: 'tpl-spore', id: 'p3' });
+      s = reducer(s, { type: 'combatant/adjust', encounterId: ENC, combatantId: 'p1', resource: 'hp', delta: -20 });
+      expect(s.encounters.find((e) => e.id === OTHER)!.combatants[0]!.hp).toBe(30);
+    });
+  });
 });
